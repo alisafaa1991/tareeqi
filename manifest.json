@@ -1,0 +1,28 @@
+{
+  "id": "./index.html",
+  "name": "طريقي Ultra HD • نظام الملاحة الذكي في العراق",
+  "short_name": "طريقي",
+  "description": "نظام الملاحة الذكي والخرائط المباشرة في العراق مع بلاغات الزحام الحية، عداد أجرة التاكسي، التوجيه الصوتي باللهجة العراقية، والعمل دون إنترنت.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1122",
+  "theme_color": "#0a1122",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["navigation", "travel"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

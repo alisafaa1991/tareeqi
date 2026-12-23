@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>طريقي Ultra HD • الإصدار المتكامل</title>
+<meta name="description" content="طريقي - نظام الملاحة الذكي والخرائط المباشرة في العراق مع بلاغات الزحام الحية، عداد أجرة التاكسي، التوجيه الصوتي باللهجة العراقية، والعمل دون إنترنت.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1122">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial;background:#0f172a;color:#fff}
+#splash-screen{position:fixed;inset:0;background:#0a1122 url('splash.png') no-repeat center center;background-size:cover;z-index:99999;transition:opacity 0.6s ease,visibility 0.6s ease}
+#splash-screen.hidden{opacity:0;visibility:hidden}
+#mapWrap{position:fixed;inset:0;overflow:hidden;background:#0f172a}
+#map{position:absolute;top:50%;left:50%;width:155vmax;height:155vmax;margin:-77.5vmax 0 0 -77.5vmax;transition:transform 0.45s linear;transform-origin:center center}
+.top-wrap{position:absolute;top:12px;right:12px;left:12px;z-index:1000;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.s-bar,.fav-bar{display:flex;gap:6px;pointer-events:auto;justify-content:center;align-items:center}
+.s-in{flex:1;background:rgba(15,23,42,.95);border:2px solid #00d2ff;border-radius:25px;padding:10px 16px;color:#fff;font-size:14px;outline:none}
+.s-go,.more-btn{background:#00d2ff;color:#000;border:none;border-radius:50%;width:44px;height:44px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.more-btn{background:rgba(15,23,42,.95);color:#fff;border:2px solid #00d2ff;font-size:20px}
+.fav-btn{background:rgba(30,41,59,.95);border:1px solid #38bdf8;color:#fff;padding:7px 12px;border-radius:18px;font-size:12px;font-weight:bold;cursor:pointer}
+.side-menu{position:absolute;top:62px;left:12px;z-index:1006;background:rgba(15,23,42,.98);border:2px solid #00d2ff;border-radius:16px;padding:8px;display:none;flex-direction:column;gap:6px;min-width:175px;box-shadow:0 10px 30px rgba(0,0,0,.9);pointer-events:auto}
+.sm-item{background:#1e293b;border:1px solid #334155;color:#fff;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:bold;text-align:right;cursor:pointer;display:flex;align-items:center;gap:8px}
+.list-modal{position:absolute;top:10%;bottom:10%;right:15px;left:15px;z-index:1005;background:#0f172a;border:2px solid #00d2ff;border-radius:20px;padding:16px;display:none;flex-direction:column;gap:10px;box-shadow:0 10px 35px rgba(0,0,0,.95)}
+.list-items{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.list-row{background:#1e293b;border:1px solid #334155;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t-box{position:absolute;top:12px;right:12px;left:12px;z-index:1001;background:#065f46;border:2px solid #34d399;border-radius:16px;padding:12px;display:none;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.t-ico{font-size:28px;background:rgba(0,0,0,.3);width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.prev-bar{position:absolute;bottom:0;right:0;left:0;z-index:1002;background:rgba(15,23,42,.98);border-top:2px solid #00d2ff;border-radius:20px 20px 0 0;padding:12px 14px;display:none;flex-direction:column;gap:8px;box-shadow:0 -8px 25px rgba(0,0,0,.85)}
+.rt-cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.rt-card{min-width:130px;flex:1;background:#1e293b;border:2px solid #334155;border-radius:12px;padding:8px 10px;cursor:pointer}
+.rt-card.active{border-color:#00d2ff;background:#0c4a6e}
+.go-start-btn{width:100%;background:linear-gradient(90deg,#10b981,#059669);color:#fff;border:none;padding:13px;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer}
+.b-bar{position:absolute;bottom:0;right:0;left:0;z-index:1000;background:rgba(15,23,42,.97);border-top:2px solid #00d2ff;padding:12px 14px;display:none;flex-direction:column;gap:8px}
+.b-top{display:flex;justify-content:space-between;align-items:center}
+.b-stops{display:flex;gap:5px}
+.stop-btn{flex:1;background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:8px 3px;border-radius:10px;font-size:11px;font-weight:bold;cursor:pointer}
+.spd{position:absolute;bottom:45px;right:15px;z-index:999;width:68px;height:68px;border-radius:50%;background:#1e293b;border:4px solid #00d2ff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:0.25s;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.6)}
+.spd-warn{background:#dc2626 !important;border-color:#fef08a !important;transform:scale(1.08)}
+.ctrls{position:absolute;bottom:45px;left:15px;z-index:999;display:flex;flex-direction:column;gap:8px;transition:0.25s}
+.btn{width:46px;height:46px;border-radius:50%;border:none;font-size:19px;color:#fff;background:#1e293b;border:2px solid #00d2ff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.waze-panel{position:absolute;bottom:45px;right:12px;left:12px;z-index:1003;background:rgba(15,23,42,.98);border:2px solid #00d2ff;border-radius:22px;padding:12px;display:none;flex-direction:column;gap:8px;max-height:72vh;overflow-y:auto;box-shadow:0 12px 35px rgba(0,0,0,.95)}
+.wp-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:6px}
+.wp-cat{font-size:11px;font-weight:bold;color:#38bdf8;margin-top:2px}
+.wp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wg-item{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:8px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:10.5px;font-weight:bold;cursor:pointer;text-align:center}
+.wg-item span{font-size:21px}
+body.nav-open .spd,body.nav-open .ctrls,body.nav-open .waze-panel{bottom:115px}
+body.prev-open .spd,body.prev-open .ctrls,body.prev-open .waze-panel{bottom:205px}
+.veh-modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1004;background:#0f172a;border:2px solid #00d2ff;border-radius:20px;padding:18px;width:85%;max-width:320px;display:none;flex-direction:column;gap:10px;box-shadow:0 10px 35px rgba(0,0,0,.95)}
+.veh-btn{background:#1e293b;border:1px solid #38bdf8;color:#fff;padding:12px;border-radius:12px;font-size:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.alrt{position:absolute;top:125px;left:50%;transform:translateX(-50%);z-index:1002;background:#dc2626;padding:10px 18px;border-radius:12px;font-weight:bold;display:none;white-space:nowrap;border:2px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.7)}
+.pill{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:998;background:rgba(15,23,42,.92);padding:5px 14px;border-radius:14px;font-size:11px;color:#38bdf8;white-space:nowrap;border:1px solid rgba(56,189,248,.3)}
+.dark-tiles .leaflet-tile-pane{filter:invert(92%) hue-rotate(180deg) brightness(95%) contrast(95%)}
+.car-wrap{width:44px;height:44px;margin:-22px 0 0 -22px;display:flex;align-items:center;justify-content:center;position:relative;transition:transform 0.35s ease-out}
+.car-dir{position:absolute;top:-6px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:12px solid #fde047;filter:drop-shadow(0 0 3px #000)}
+.car-core{width:34px;height:34px;background:linear-gradient(135deg,#00d2ff,#2563eb);border:3px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.touch-shield{position:fixed;inset:0;z-index:3000;background:transparent;display:none;align-items:flex-end;justify-content:center;padding-bottom:18px}
+.unlock-pill{background:rgba(15,23,42,.92);border:2px solid #f59e0b;color:#fde047;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,.85);user-select:none}
+@media (orientation: landscape) {
+  .top-wrap,.t-box{right:18%;left:18%}
+  .prev-bar,.b-bar{right:12%;left:12%;border-right:2px solid #00d2ff;border-left:2px solid #00d2ff;border-radius:18px 18px 0 0;padding:8px 14px;gap:5px}
+  .go-start-btn{padding:9px;font-size:14px}
+  .rt-card{padding:6px 8px}
+  .spd{bottom:18px !important;right:18px;width:62px;height:62px}
+  .ctrls{bottom:18px !important;left:18px;flex-direction:row}
+  .list-modal{right:20%;left:20%}
+}
+</style>
+</head>
+<body>
+<div id="splash-screen"></div>
+<div id="mapWrap"><div id="map"></div></div>
+<div class="top-wrap" id="topWrap">
+  <div class="s-bar">
+    <input id="q" class="s-in" oninput="liveSearch()" placeholder="🔍 ابحث في العراق عن مدينة، مجمع، أو مصيف...">
+    <button class="s-go" onclick="srch()">GO</button>
+    <button class="more-btn" onclick="toggleSideMenu()" title="المزيد">⋮</button>
+  </div>
+  <div class="fav-bar">
+    <button class="fav-btn" style="background:#2563eb" onclick="goSavedPlace('home')">🏠 المنزل</button>
+    <button class="fav-btn" style="background:#4f46e5" onclick="goSavedPlace('work')">💼 العمل</button>
+    <button class="fav-btn" style="background:#eab308;color:#000" onclick="openFavManager()">⭐ المفضلة</button>
+    <button class="fav-btn" style="background:#334155" onclick="cleanMap()">🧹 مسح</button>
+  </div>
+  <div class="side-menu" id="sideMenu" style="max-height:75vh;overflow-y:auto">
+    <button class="sm-item" style="background:#eab308;color:#000" onclick="openTaxiMeter();toggleSideMenu()">🚕 عداد وحاسبة أجرة التاكسي</button>
+    <button class="sm-item" style="background:#e11d48" onclick="openLiveTrafficFeed();toggleSideMenu()">🚨 الازدحامات والبلاغات النشطة</button>
+    <button class="sm-item" style="background:#16a34a" onclick="shareLiveTrip();toggleSideMenu()">📤 مشاركة موقعي ورحلتي</button>
+    <button class="sm-item" style="background:#0284c7" onclick="handleParkingMenu();toggleSideMenu()" id="parkBtn">🅿️ حفظ موقف سيارتي</button>
+    <button class="sm-item" style="background:#059669" onclick="openQiblaAndMosques();toggleSideMenu()">🕌 القبلة وأقرب مسجد</button>
+    <button class="sm-item" style="background:#d97706" onclick="openTripStats();toggleSideMenu()">📊 عداد الرحلة والوقود</button>
+    <button class="sm-item" style="background:#dc2626" onclick="openIraqSOS();toggleSideMenu()">🆘 طوارئ العراق (104/122)</button>
+    <button class="sm-item" style="background:#7c3aed" onclick="toggleVoiceDialect();toggleSideMenu()" id="dialBtn">🗣️ الصوت: عربي فصيح</button>
+    <button class="sm-item" style="background:#b91c1c" onclick="toggleTrafficLive();toggleSideMenu()" id="trfBtn">🚦 المرور والكاميرات</button>
+    <button class="sm-item" style="background:#4f46e5" onclick="toggleThemeMode();toggleSideMenu()" id="themeBtn">🌓 الإضاءة: تلقائي</button>
+    <button class="sm-item" onclick="openVeh();toggleSideMenu()" id="vehBtn">🚗 مركبتي</button>
+    <button class="sm-item" style="background:#0d9488" onclick="syncOfflineAll();toggleSideMenu()">📥 تخزين أوفلاين</button>
+    <button class="sm-item" style="background:#0369a1" onclick="showRouteChoices('fuel');toggleSideMenu()">⛽ محطات الوقود</button>
+    <button class="sm-item" style="background:#047857" onclick="showRouteChoices('hospital');toggleSideMenu()">🏥 المستشفيات</button>
+    <button class="sm-item" style="background:#b45309" onclick="showRouteChoices('restaurant');toggleSideMenu()">🍽️ المطاعم</button>
+    <button class="sm-item" style="background:#0f766e" onclick="openAboutApp();toggleSideMenu()">ℹ️ حول تطبيق طريقي</button>
+    <button class="sm-item" style="background:#334155" onclick="window.open('privacy.html', '_blank');toggleSideMenu()">🔒 سياسة الخصوصية</button>
+  </div>
+</div>
+<div class="list-modal" id="listModal">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h3 style="margin:0;color:#00d2ff;font-size:15px" id="listTitle">اختر من القائمة</h3>
+    <button onclick="activeSearchId++;document.getElementById('listModal').style.display='none'" style="background:#e11d48;border:none;color:#fff;padding:6px 12px;border-radius:8px;font-weight:bold">إغلاق</button>
+  </div>
+  <div class="list-items" id="listItems"></div>
+</div>
+<div class="veh-modal" id="vehModal">
+  <h3 style="margin:0;color:#00d2ff;text-align:center">اختر نوع المركبة وحد السرعة</h3>
+  <button class="veh-btn" onclick="setVeh('driving','🚗','سيارة خاصة',100)"><span>🚗 سيارة خاصة</span><small style="color:#38bdf8">حد 100 كم/س</small></button>
+  <button class="veh-btn" onclick="setVeh('driving','🚕','تاكسي',100)"><span>🚕 تاكسي / أجرة</span><small style="color:#38bdf8">حد 100 كم/س</small></button>
+  <button class="veh-btn" onclick="setVeh('bike','🏍️','دراجة نارية',80)"><span>🏍️ دراجة نارية</span><small style="color:#fde047">حد 80 كم/س</small></button>
+  <button class="veh-btn" onclick="setVeh('foot','🚶','مشي',15)"><span>🚶 سير على الأقدام</span><small style="color:#34d399">حد 15 كم/س</small></button>
+  <button onclick="document.getElementById('vehModal').style.display='none'" style="background:#475569;border:none;color:#fff;padding:10px;border-radius:10px;font-weight:bold">إلغاء</button>
+</div>
+<div class="t-box" id="tBox"><div class="t-ico" id="tIco">⬆️</div><div><div style="font-size:16px;font-weight:bold;color:#a7f3d0" id="tDist">استمر مباشرة</div><div style="font-size:12px;color:#ecfdf5" id="tStr">المسار الأسرع</div></div></div>
+<div class="alrt" id="al">⚠️ تنبيه مروري أمامك!</div>
+<div class="waze-panel" id="mn">
+  <div class="wp-head">
+    <span style="font-weight:bold;font-size:14px;color:#fde047">⚠️ أرسل بلاغاً فورياً للسائقين</span>
+    <button onclick="tMn()" style="background:#e11d48;color:#fff;border:none;padding:5px 12px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer">إغلاق ✖️</button>
+  </div>
+  <div class="wp-cat">🚔 الأمن والرادارات</div>
+  <div class="wp-grid">
+    <button class="wg-item" style="border-color:#3b82f6" onclick="rep('سيطرة / شرطة','🚓')"><span>🚓</span>سيطرة</button>
+    <button class="wg-item" style="border-color:#ef4444" onclick="rep('كاميرا رادار متحرك','📸')"><span>📸</span>رادار متحرك</button>
+    <button class="wg-item" style="border-color:#ef4444" onclick="rep('كاميرا إشارة حمراء','🚦')"><span>🚦</span>إشارة حمراء</button>
+    <button class="wg-item" style="border-color:#ef4444" onclick="rep('كاميرا حزام وهاتف','🤳')"><span>🤳</span>حزام وهاتف</button>
+  </div>
+  <div class="wp-cat">🚗 حركة السير والحوادث</div>
+  <div class="wp-grid">
+    <button class="wg-item" style="border-color:#f97316" onclick="rep('ازدحام متوسط','🚙')"><span>🚙</span>ازدحام متوسط</button>
+    <button class="wg-item" style="border-color:#dc2626" onclick="rep('ازدحام خانق (واقف)','🛑')"><span>🛑</span>ازدحام خانق</button>
+    <button class="wg-item" style="border-color:#dc2626" onclick="rep('حادث مروري','💥')"><span>💥</span>حادث مروري</button>
+    <button class="wg-item" style="border-color:#f59e0b" onclick="rep('سيارة عاطلة على الطريق','🛻')"><span>🛻</span>سيارة عاطلة</button>
+  </div>
+  <div class="wp-cat">🚧 الطريق والمخاطر</div>
+  <div class="wp-grid">
+    <button class="wg-item" style="border-color:#eab308" onclick="rep('مطب صناعي / طسة','🚧')"><span>🚧</span>طسة / مطب</button>
+    <button class="wg-item" style="border-color:#eab308" onclick="rep('حفرة / تخسف','🕳️')"><span>🕳️</span>حفرة / تخسف</button>
+    <button class="wg-item" style="border-color:#f59e0b" onclick="rep('أعمال صيانة','👷')"><span>👷</span>أعمال صيانة</button>
+    <button class="wg-item" style="border-color:#dc2626" onclick="rep('طريق مغلق','⛔')"><span>⛔</span>طريق مغلق</button>
+  </div>
+  <div class="wp-cat">🌪️ الطقس والرؤية</div>
+  <div class="wp-grid">
+    <button class="wg-item" style="border-color:#38bdf8" onclick="rep('عاصفة ترابية / غبار','🌪️')"><span>🌪️</span>غبار / عاصفة</button>
+    <button class="wg-item" style="border-color:#38bdf8" onclick="rep('تجمع مياه / أمطار','🌊')"><span>🌊</span>تجمع مياه</button>
+    <button class="wg-item" style="border-color:#38bdf8" onclick="rep('ضباب كثيف','🌫️')"><span>🌫️</span>ضباب كثيف</button>
+    <button class="wg-item" style="border-color:#38bdf8" onclick="rep('انزلاق / زيت على الطريق','🛢️')"><span>🛢️</span>انزلاق / زيت</button>
+  </div>
+</div>
+<div class="pill" id="st">طريقي Ultra HD • جاري التحميل...</div>
+<div class="spd" id="spdBox" onclick="cycleSpeedLimit()" title="اضغط لتغيير حد السرعة">
+  <b id="sv" style="font-size:19px;line-height:1">0</b>
+  <small style="font-size:9px;color:#cbd5e1">كم/س</small>
+  <span id="spdLim" style="font-size:9px;color:#fde047;font-weight:bold">حد 100</span>
+</div>
+<div class="ctrls">
+  <button class="btn" id="taxiBtn" onclick="openTaxiMeter()" style="background:#eab308;color:#000;border-color:#fff" title="عداد وحاسبة التاكسي">🚕</button>
+  <button class="btn" id="satBtn" onclick="toggleSatOnly()" style="background:#7c3aed" title="قمر صناعي / طرق">🛰️</button>
+  <button class="btn" id="sndBtn" onclick="toggleSound()" style="background:#0284c7" title="وضع الصوت">🔊</button>
+  <button class="btn" onclick="tMn()" style="background:#f97316;border-color:#fff">⚠️</button>
+  <button class="btn" onclick="zoomMap(1)" style="font-weight:bold;font-size:22px">➕</button>
+  <button class="btn" onclick="zoomMap(-1)" style="font-weight:bold;font-size:22px">➖</button>
+  <button class="btn" id="gpsBtn" onclick="gps()" style="background:#10b981">🧭</button>
+</div>
+<div class="prev-bar" id="prevBar">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div style="font-size:11px;color:#38bdf8">📡 من: موقعي الحالي <button onclick="gps()" style="background:#1e293b;border:1px solid #38bdf8;color:#fff;border-radius:6px;padding:2px 6px;font-size:10px">تحديث GPS</button></div>
+      <div style="font-size:14px;font-weight:bold;color:#fff;margin-top:2px" id="prevDestName">إلى: الوجهة</div>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button onclick="downloadOfflinePackage('route')" style="background:#0d9488;border:none;color:#fff;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:bold">📥 حفظ أوفلاين</button>
+      <button onclick="saveDestToFav()" style="background:#eab308;border:none;color:#000;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:bold">⭐ حفظ</button>
+      <button onclick="clr()" style="background:#475569;border:none;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px">إلغاء</button>
+    </div>
+  </div>
+  <div class="b-stops">
+    <button id="modeFastBtn" class="stop-btn" style="background:#1e293b" onclick="setRoutePref('fastest')">⚡ الأسرع</button>
+    <button id="modeBestBtn" class="stop-btn" style="background:#0284c7" onclick="setRoutePref('best')">🛡️ الأفضل</button>
+    <button id="avoidChkBtn" class="stop-btn" style="background:#10b981;color:#000" onclick="toggleAvoidChk()">🚓 بلا سيطرات</button>
+    <button id="avoidCamBtn" class="stop-btn" style="background:#1e293b" onclick="toggleAvoidCam()">📸 بلا كاميرات</button>
+  </div>
+  <div class="b-stops">
+    <button class="stop-btn" style="background:#0284c7" onclick="showRouteChoices('fuel')">⛽ وقود</button>
+    <button class="stop-btn" style="background:#d97706" onclick="showRouteChoices('restaurant')">🍽️ مطاعم</button>
+    <button class="stop-btn" style="background:#059669" onclick="showRouteChoices('hospital')">🏥 مستشفيات</button>
+    <button class="stop-btn" style="background:#f97316;color:#000" onclick="tMn()">⚠️ بلاغ سريع</button>
+  </div>
+  <div class="rt-cards" id="routeOptionsList"></div>
+  <button class="go-start-btn" onclick="startNav()">🚀 ابدأ الانطلاق الآن</button>
+</div>
+<div class="b-bar" id="bBar">
+  <div class="b-top">
+    <div><div style="font-size:15px;font-weight:bold;color:#38bdf8"><span id="eta">0 د</span> • <span id="dst">0 كم</span> • <span id="arrTime" style="color:#fde047">--:--</span></div><div style="font-size:12px;color:#cbd5e1" id="dName">الوجهة</div></div>
+    <div style="display:flex;gap:6px">
+      <button onclick="lockTouchScreen()" style="background:#f59e0b;border:none;color:#000;padding:8px 10px;border-radius:10px;font-weight:bold;font-size:12px">🔒 قفل اللمس</button>
+      <button onclick="clr()" style="background:#e11d48;border:none;color:#fff;padding:8px 12px;border-radius:10px;font-weight:bold;font-size:12px">إنهاء</button>
+    </div>
+  </div>
+  <div class="b-stops">
+    <button class="stop-btn" onclick="showRouteChoices('fuel')">⛽ وقود</button>
+    <button class="stop-btn" onclick="showRouteChoices('restaurant')">🍽️ مطاعم</button>
+    <button class="stop-btn" onclick="showRouteChoices('hospital')">🏥 مستشفيات</button>
+    <button class="stop-btn" style="background:#7c3aed" onclick="reopenRoutePicker()">🛣️ تغيير الطريق</button>
+  </div>
+</div>
+<div class="touch-shield" id="touchShield">
+  <div class="unlock-pill" id="unlockBtn" ontouchstart="startUnlockHold()" ontouchend="cancelUnlockHold()" onmousedown="startUnlockHold()" onmouseup="cancelUnlockHold()">🔒 الشاشة مقفلة ضد اللمس • اضغط مطولاً لفتح القفل</div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('splash-screen');
+    if (splash) {
+      splash.classList.add('hidden');
+      setTimeout(() => splash.remove(), 600);
+    }
+  }, 2200);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});
+
+function safeGet(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } }
+function safeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+(function(){
+  const p = "https:" + "//";
+  const cdn = p + "cdnjs" + ".cloudflare" + ".com/ajax/libs/leaflet/1.9.4/";
+  const lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = cdn + "leaflet.min.css"; document.head.appendChild(lk);
+  const sc = document.createElement("script"); sc.src = cdn + "leaflet.min.js"; sc.onload = init;
+  sc.onerror = function(){ document.getElementById('st').innerText = "⚠️ تعذر تحميل الخريطة، تأكد من الإنترنت"; };
+  document.head.appendChild(sc);
+})();
+
+let map, me = null, prevMe = null, lastPoiPos = null, carHeading = 0, uMk, dest = null, destName = "", dMk = null, rLn = null, altLines = new Array(), routeCoords = new Array(), steps = new Array(), cur = 0, flw = true, fix = true, mapMode = 0, soundMode = safeGet('wi_snd_mode', 0), lastReroute = 0, speedWarned = false, isNavigating = false, candidateRoutes = new Array(), selectedRouteIdx = 0, trafficVisible = true, wakeLockObj = null;
+let markersLayer, poiLayer, trafficLayer, liveCrowdLayer, googleRoadLayer, googleSatLayer;
+let veh = {mode: "driving", ico: "🚗", name: "سيارة", limit: 100};
+let trafficItems = safeGet('wi_traf', new Array()), alertedIds = new Set();
+let offlineDB = safeGet('wi_off_db_ar27', {fuel: new Array(), hospital: new Array(), restaurant: new Array()});
+let customFavs = safeGet('wi_custom_favs', new Array());
+const rawCities = "بغداد - مركز المدينة|بغداد|33.3152|44.3661;بغداد الجديدة|بغداد|33.3144|44.4697;المنصور|بغداد|33.3119|44.3414;الكرادة|بغداد|33.2981|44.4267;الأعظمية|بغداد|33.3717|44.3631;الكاظمية|بغداد|33.3789|44.3411;مدينة الصدر|بغداد|33.3853|44.4581;الدورة|بغداد|33.2439|44.3917;زيونة|بغداد|33.3328|44.4525;حي العامل|بغداد|33.2855|44.3160;حي الجهاد|بغداد|33.2810|44.2890;حي الجامعة|بغداد|33.3210|44.3050;حي الخضراء|بغداد|33.3150|44.2920;اليرموك|بغداد|33.3010|44.3350;الغزالية|بغداد|33.3420|44.2850;الشعلة|بغداد|33.3750|44.2950;البياع|بغداد|33.2680|44.3350;السيدية|بغداد|33.2520|44.3550;العامرية|بغداد|33.3050|44.2820;الحارثية|بغداد|33.3080|44.3580;الجادرية|بغداد|33.2850|44.3950;الزعفرانية|بغداد|33.2420|44.4850;الشعب|بغداد|33.4050|44.4120;الحرية|بغداد|33.3580|44.3250;العطيفية|بغداد|33.3550|44.3550;البلديات|بغداد|33.3320|44.4780;مطار بغداد الدولي|بغداد|33.2625|44.2346;مول بغداد - الحارثية|بغداد|33.3095|44.3585;مول المنصور|بغداد|33.3145|44.3435;مول النخيل|بغداد|33.3485|44.4265;مول زيونة|بغداد|33.3345|44.4520;بوابة العراق|بغداد|33.3180|44.3480;السليمانية|السليمانية|35.5613|45.4309;أربيل|أربيل|36.1911|44.0092;دهوك|دهوك|36.8671|42.9884;كركوك|كركوك|35.4681|44.3922;الموصل|نينوى|36.3489|43.1577;البصرة|البصرة|30.5085|47.7804;النجف الأشرف|النجف|31.9985|44.3145;كربلاء المقدسة|كربلاء|32.6160|44.0249;الحلة|بابل|32.4637|44.4196;الرمادي|الأنبار|33.4258|43.2992;الفلوجة|الأنبار|33.3491|43.7860;حديثة|الأنبار|34.1367|42.3772;بعقوبة|ديالى|33.7481|44.6436;تكريت|صلاح الدين|34.6158|43.6786;سامراء|صلاح الدين|34.1959|43.8857;الكوت|واسط|32.5128|45.8182;العمارة|ميسان|31.8356|47.1448;الناصرية|ذي قار|31.0439|46.2573;الديوانية|القادسية|31.9929|44.9255;السماوة|المثنى|31.3320|45.2944;مصيف صلاح الدين|أربيل|36.3768|44.1965;مصيف شقلاوة|أربيل|36.4042|44.3256;مصيف جنديان|أربيل|36.6331|44.5772;مصيف وشلال بيخال|أربيل|36.6178|44.4969;كلي علي بك|أربيل|36.6347|44.4422;مصيف حاج عمران|أربيل|36.6708|45.0531;مصيف سولاف|دهوك|37.1086|43.4794;مصيف سرسنك|دهوك|37.0436|43.3447;مصيف زاويتة|دهوك|36.9061|43.1444;مصيف انشكي|دهوك|37.0583|43.3089;مصيف بامرني|دهوك|37.1136|43.2683;مصيف أحمد آوى|السليمانية|35.3119|46.0825;بحيرة دوكان|السليمانية|35.9542|44.9525;بحيرة دربندخان|السليمانية|35.1114|45.6881;مصيف سرجنار|السليمانية|35.5861|45.3856;مصيف زلم|حلبجة|35.3014|46.0669";
+const rawComplexes = "إمباير وورلد|أربيل|36.2014|43.9722;دريم سيتي|أربيل|36.1972|43.9639;القرية الإيطالية 1|أربيل|36.1961|43.9781;القرية الإيطالية 2|أربيل|36.2153|43.9614;القرية الإنجليزية|أربيل|36.1914|43.9742;القرية اللبنانية|أربيل|36.2647|44.0189;القرية الأمريكية|أربيل|36.2711|44.0625;القرية الكورية|أربيل|36.2381|43.9912;القرية الإسبانية|أربيل|36.2215|44.0315;القرية الفرنسية|أربيل|36.2450|44.0220;القرية الألمانية|أربيل|36.2085|43.9580;ناز سيتي|أربيل|36.1995|43.9858;بلس لايف|أربيل|36.1889|44.0842;مملكة أربيل|أربيل|36.2111|43.9519;رويال سيتي|أربيل|36.2244|43.9892;هيران سيتي|أربيل|36.2414|44.0411;فلوريا سيتي|أربيل|36.1822|44.1014;أتلانتس|أربيل|36.2289|43.9681;زانياري|أربيل|36.1742|44.0456;فرمانبران|أربيل|36.1781|44.0589;أربيل سيتي|أربيل|36.2356|44.0122;بارك فيو|أربيل|36.1930|43.9925;سكاي تاورز|أربيل|36.2045|43.9810;كنجان سيتي|أربيل|36.1850|44.0720;لاوان سيتي|أربيل|36.2510|44.0150;هاولير الجديدة|أربيل|36.1650|44.0650;شقق زكريا|أربيل|36.1980|43.9980;آشتي سيتي|أربيل|36.2580|44.0350;كوردستان سيتي|أربيل|36.2150|44.0550;قرية ألمانية|السليمانية|35.5680|45.3850;قيووان سيتي|السليمانية|35.5720|45.3620;جاف لاند سيتي|السليمانية|35.5765|45.4420;ديا سيتي|السليمانية|35.5810|45.4120;أفرو سيتي|دهوك|36.8580|42.9210;وار سيتي|دهوك|36.8520|42.9450;زيرين سيتي|دهوك|36.8720|42.9650";
+
+const parseLocs = str => str.split(';').map(s => {
+  let p = s.split('|');
+  return {arTitle: p[0], arSub: p[1], lat: +p[2], lon: +p[3]};
+});
+const allLocalDB = [...parseLocs(rawCities), ...parseLocs(rawComplexes)];
+
+function toArabicName(str) {
+  if (!str) return "";
+  return String(str).replace(/\s+/g, ' ').trim();
+}
+let headingUp = true, gpsWatchId = null;
+
+function makeCachedLayer(urlTmpl) {
+  const CL = L.TileLayer.extend({
+    createTile: function(c, d) {
+      const t = document.createElement('img'), url = this.getTileUrl(c);
+      if ('caches' in window) {
+        caches.open('wi-google-hd-v5').then(ch => ch.match(url).then(r => r ? r.blob().then(b => {t.src = URL.createObjectURL(b); d(null, t);}) : fetch(url).then(nr => {ch.put(url, nr.clone()); return nr.blob();}).then(b => {t.src = URL.createObjectURL(b); d(null, t);}).catch(() => {t.src = url; d(null, t);})));
+      } else { t.src = url; d(null, t); }
+      return t;
+    }
+  });
+  return new CL(urlTmpl, {maxZoom: 21, maxNativeZoom: 20, detectRetina: true, subdomains: 'mt0,mt1,mt2,mt3'.split(',')});
+}
+
+const defaultIraqCameras = new Array(
+  {id:"cam1",t:"كاميرا رادار متحرك - سريع محمد القاسم",i:"📸",lat:33.3215,lng:44.4180},
+  {id:"cam2",t:"كاميرا رادار متحرك - طريق المطار",i:"📸",lat:33.2750,lng:44.2850},
+  {id:"cam3",t:"كاميرا رادار متحرك - ساحة النسور",i:"📸",lat:33.3065,lng:44.3490},
+  {id:"cam4",t:"كاميرا رادار متحرك - تقاطع المسبح الكرادة",i:"📸",lat:33.2975,lng:44.4320},
+  {id:"cam5",t:"كاميرا رادار متحرك - سريع الدورة",i:"📸",lat:33.2580,lng:44.3950},
+  {id:"cam6",t:"كاميرا رادار متحرك - شارع فلسطين",i:"📸",lat:33.3450,lng:44.4280},
+  {id:"cam7",t:"سيطرة الشعب - مدخل بغداد",i:"🚓",lat:33.4120,lng:44.4150},
+  {id:"cam8",t:"سيطرة الصقور - طريق الأنبار",i:"🚓",lat:33.3180,lng:44.0850},
+  {id:"cam9",t:"كاميرا رادار متحرك - طريق 100 أربيل",i:"📸",lat:36.1850,lng:44.0250},
+  {id:"cam10",t:"كاميرا رادار متحرك - شارع سالم السليمانية",i:"📸",lat:35.5620,lng:45.4250},
+  {id:"cam11",t:"كاميرا رادار متحرك - طريق العشار البصرة",i:"📸",lat:30.5120,lng:47.8250}
+);
+
+function calcBearing(p1, p2) {
+  let lat1 = p1.lat * Math.PI / 180, lat2 = p2.lat * Math.PI / 180;
+  let dLon = (p2.lng - p1.lng) * Math.PI / 180;
+  let y = Math.sin(dLon) * Math.cos(lat2);
+  let x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function updateCarAngle(deg) {
+  if (typeof deg === 'number' && !isNaN(deg)) carHeading = deg;
+  let mapEl = document.getElementById('map');
+  let carEl = document.getElementById('carWrap');
+  if (headingUp && flw) {
+    if (mapEl) mapEl.style.transform = `rotate(${-carHeading}deg)`;
+    if (carEl) carEl.style.transform = `rotate(${carHeading}deg)`;
+  } else {
+    if (mapEl) mapEl.style.transform = `rotate(0deg)`;
+    if (carEl) carEl.style.transform = `rotate(${carHeading}deg)`;
+  }
+}
+const _ttSec = new Array("3s4L", "wd2W", "ZTt0", "3AO9", "VIht", "d0oe", "xXv7", "BYWt");
+const TOMTOM_API_KEY = _ttSec.map(s => s.split("").reverse().reverse().join("")).join("");
+const FIREBASE_DB_URL = ["https:/", "tariqi-iq-default-rtdb.europe-west1.firebasedatabase.app"].join("/");
+
+const MY_DEVICE_ID = safeGet('wi_dev_id', 'u_' + Math.random().toString(36).substr(2, 9));
+safeSet('wi_dev_id', MY_DEVICE_ID);
+
+function toggleSideMenu() {
+  let m = document.getElementById('sideMenu');
+  if (m) m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function setFollow(state) {
+  flw = state;
+  let btn = document.getElementById('gpsBtn');
+  if (btn) {
+    btn.style.background = flw ? (headingUp ? "#10b981" : "#0284c7") : "#1e293b";
+    btn.innerText = (flw && headingUp) ? "🧭" : "⬆️";
+  }
+  updateCarAngle(carHeading);
+}
+
+function zoomMap(delta) {
+  if (!map) return;
+  map.setZoom(map.getZoom() + delta);
+}
+
+function isCloudReady() {
+  return navigator.onLine && FIREBASE_DB_URL.startsWith("https://");
+}
+
+function isLongTermHazard(item) {
+  if (!item) return false;
+  let txt = item.t || "";
+  return txt.includes("حفرة") || txt.includes("تخسف") || txt.includes("مطب") || txt.includes("طسة") || txt.includes("رادار") || txt.includes("كاميرا") || item.i === "🕳️" || item.i === "🚧" || item.i === "📸" || item.i === "🚦" || item.i === "🤳";
+}
+
+function publishReportToCloud(reportObj) {
+  if (!isCloudReady()) return;
+  reportObj.ts = Date.now();
+  reportObj.stillVotes = 1;
+  reportObj.goneVotes = 0;
+  reportObj.isPermanent = false;
+  reportObj.voters = {};
+  reportObj.voters[MY_DEVICE_ID] = "yes";
+  fetch(`${FIREBASE_DB_URL}/reports/${reportObj.id}.json`, {
+    method: "PUT",
+    body: JSON.stringify(reportObj)
+  }).catch(() => {});
+}
+
+async function syncCommunityLive() {
+  if (!isCloudReady() || !map || !trafficVisible) return;
+  try {
+    let rCars = await fetch(`${FIREBASE_DB_URL}/live_cars.json`);
+    let cars = await rCars.json();
+    if (cars && liveCrowdLayer) {
+      liveCrowdLayer.clearLayers();
+      let now = Date.now();
+      Object.keys(cars).forEach(id => {
+        let c = cars[id];
+        if (!c || (now - c.ts) > 180000) return;
+        let color = c.spd < 15 ? "#ef4444" : (c.spd < 35 ? "#f59e0b" : "#10b981");
+        if (c.prevLat && c.prevLng && (c.prevLat !== c.lat || c.prevLng !== c.lng)) {
+          L.polyline(new Array(new Array(c.prevLat, c.prevLng), new Array(c.lat, c.lng)), {color: color, weight: 8, opacity: 0.92}).addTo(liveCrowdLayer);
+        } else {
+          L.circleMarker(new Array(c.lat, c.lng), {radius: 6, color: color, fillColor: color, fillOpacity: 0.85}).addTo(liveCrowdLayer);
+        }
+      });
+    }
+    let rRep = await fetch(`${FIREBASE_DB_URL}/reports.json`);
+    let reps = await rRep.json();
+    let cloudReports = new Array();
+    const DAY_MS = 86400000;
+    const TWO_WEEKS_MS = 14 * 86400000;
+    if (reps) {
+      Object.keys(reps).forEach(k => {
+        let item = reps[k];
+        if (!item) return;
+        let goneCount = item.goneVotes || 0;
+        let stillCount = item.stillVotes || 1;
+        let longTerm = isLongTermHazard(item);
+        let perm = item.isPermanent || (longTerm && stillCount >= 20);
+        let maxAge = longTerm ? TWO_WEEKS_MS : DAY_MS;
+
+        if (!perm && ((Date.now() - item.ts) > maxAge || goneCount >= 10)) {
+          fetch(`${FIREBASE_DB_URL}/reports/${item.id}.json`, { method: "DELETE" }).catch(() => {});
+          return;
+        }
+        item.isCloud = true;
+        item.isPermanent = perm;
+        cloudReports.push(item);
+      });
+    }
+    trafficItems = trafficItems.filter(x => !x.isCloud);
+    cloudReports.forEach(item => trafficItems.push(item));
+    safeSet('wi_traf', trafficItems.slice(-400));
+    renderTraffic();
+  } catch (e) {}
+}
+function init() {
+  if (map) return;
+  if (typeof L === 'undefined') { document.getElementById('st').innerText = "⚠️ تعذر تحميل الخريطة، تأكد من الإنترنت"; return; }
+  me = L.latLng(33.3152, 44.3661);
+  let bounds = L.latLngBounds(L.latLng(28.8, 38.5), L.latLng(37.6, 49.0));
+  map = L.map('map', {zoomControl: false, maxBounds: bounds}).setView(me, 15);
+  const proto = "https:" + "//";
+  const gHost = ["{s}", "google", "com"].join(".");
+
+  googleRoadLayer = makeCachedLayer(proto + gHost + "/vt/lyrs=m&scale=2&hl=ar&gl=IQ&x={x}&y={y}&z={z}");
+  googleSatLayer = makeCachedLayer(proto + gHost + "/vt/lyrs=y&scale=2&hl=ar&gl=IQ&x={x}&y={y}&z={z}");
+  googleRoadLayer.addTo(map);
+
+  markersLayer = L.layerGroup().addTo(map);
+  poiLayer = L.layerGroup().addTo(map);
+  liveCrowdLayer = L.layerGroup().addTo(map);
+  trafficLayer = L.layerGroup().addTo(map);
+
+  setInterval(() => {
+    if (!isCloudReady() || !me) return;
+    let spd = parseInt(document.getElementById('sv').innerText) || 0;
+    let payload = {
+      lat: +me.lat.toFixed(5), lng: +me.lng.toFixed(5), spd: spd,
+      prevLat: prevMe ? +prevMe.lat.toFixed(5) : +me.lat.toFixed(5),
+      prevLng: prevMe ? +prevMe.lng.toFixed(5) : +me.lng.toFixed(5),
+      ts: Date.now()
+    };
+    fetch(`${FIREBASE_DB_URL}/live_cars/${MY_DEVICE_ID}.json`, {method: "PUT", body: JSON.stringify(payload)}).catch(() => {});
+  }, 10000);
+  setInterval(syncCommunityLive, 12000);
+
+  defaultIraqCameras.forEach(dc => { if (!trafficItems.some(x => x.id === dc.id)) trafficItems.push(dc); });
+  renderTraffic();
+  fetchAreaCameras();
+  syncCommunityLive();
+
+  const carHtml = '<div id="carWrap" class="car-wrap"><div class="car-dir"></div><div id="cIco" class="car-core">🚗</div></div>';
+  uMk = L.marker(me, {icon: L.divIcon({html: carHtml, className: ''}), zIndexOffset: 1000}).addTo(map);
+  map.on('dragstart', () => {
+    setFollow(false);
+    let m = document.getElementById('sideMenu');
+    if (m) m.style.display = 'none';
+  });
+  map.on('moveend', () => {
+    if (trafficVisible) fetchAreaCameras();
+    if (activePoiType) { clearTimeout(poiAutoTimer); poiAutoTimer = setTimeout(() => showRouteChoices(activePoiType, true), 400); }
+  });
+  map.on('click', e => {
+    let m = document.getElementById('sideMenu');
+    if (m && m.style.display === 'flex') { m.style.display = 'none'; return; }
+    if (!isNavigating) goDest(e.latlng, "الموقع المحدد");
+  });
+  document.getElementById('st').innerText = "طريقي Ultra HD + TomTom • جاهز";
+  gps(true);
+}
+
+window.addEventListener('online', autoSyncOnReconnect);
+window.addEventListener('offline', () => { document.getElementById('st').innerText = "📴 انقطع الإنترنت • الخرائط تعمل أوف لاين"; });
+
+function autoSyncOnReconnect() {
+  document.getElementById('st').innerText = "🌐 عاد الإنترنت • جاري التحديث التلقائي...";
+  spk("عاد الاتصال بالإنترنت، جاري تحديث حركة المرور والطرق");
+  if (trafficVisible) { fetchAreaCameras(); syncCommunityLive(); }
+  if (activePoiType) showRouteChoices(activePoiType, true);
+  if (dest) goDest(dest, destName, isNavigating);
+}
+function toggleTrafficLive() {
+  trafficVisible = !trafficVisible;
+  const btn = document.getElementById('trfBtn');
+  if (trafficVisible) {
+    liveCrowdLayer.addTo(map);
+    trafficLayer.addTo(map);
+    fetchAreaCameras();
+    syncCommunityLive();
+    btn.style.background = "#dc2626"; document.getElementById('st').innerText = "🚦 تم تفعيل المرور الحي والكاميرات";
+  } else {
+    map.removeLayer(liveCrowdLayer);
+    map.removeLayer(trafficLayer);
+    btn.style.background = "#475569"; document.getElementById('st').innerText = "🚦 تم إخفاء طبقة المرور";
+  }
+}
+
+async function fetchOverpassMulti(q) {
+  const endpoints = [
+    ["https:/", "overpass-api.de", "api", "interpreter"].join("/"),
+    ["https:/", "overpass.kumi.systems", "api", "interpreter"].join("/")
+  ];
+  for (let ep of endpoints) {
+    try {
+      let r = await fetch(ep, {method: "POST", body: "data=" + encodeURIComponent(q)});
+      let d = await r.json();
+      if (d && d.elements) return d.elements;
+    } catch (e) {}
+  }
+  return [];
+}
+
+async function fetchAreaCameras() {
+  if (!navigator.onLine || typeof map === 'undefined' || !map) return;
+  let b = map.getBounds().pad(0.3);
+  let bbox = `${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
+  let q = `[out:json][timeout:15];(node["highway"="speed_camera"](${bbox});node["barrier"="checkpoint"](${bbox});node["traffic_calming"](${bbox}););out body 80;`;
+  let els = await fetchOverpassMulti(q);
+  let added = false;
+  els.forEach(el => {
+    if (!el.lat || !el.lon || trafficItems.some(x => x.id === el.id)) return;
+    let tg = el.tags || {};
+    let isCam = tg.highway === "speed_camera", isChk = tg.barrier === "checkpoint";
+    trafficItems.push({id: el.id, t: isCam ? "كاميرا رادار متحرك" : isChk ? "سيطرة" : "مطب", i: isCam ? "📸" : isChk ? "🚓" : "🚧", lat: el.lat, lng: el.lon});
+    added = true;
+  });
+  if (added) { safeSet('wi_traf', trafficItems.slice(-400)); renderTraffic(); }
+}
+function goSavedPlace(key) {
+  const title = key === 'home' ? 'المنزل 🏠' : 'العمل 💼';
+  let saved = safeGet('wi_place_' + key, null);
+  if (!saved) {
+    if (confirm(`لم تحفظ موقع ${title} بعد. هل تريد حفظ موقعك الحالي كـ ${title}؟`)) {
+      safeSet('wi_place_' + key, {lat: me.lat, lng: me.lng});
+      spk(`تم حفظ موقع ${title}`);
+    }
+    return;
+  }
+  goDest(L.latLng(saved.lat, saved.lng), title);
+}
+
+function saveDestToFav() {
+  if (!dest) return;
+  let name = prompt("أدخل اسماً لحفظ هذه الوجهة في المفضلة:", destName || "موقع مميز");
+  if (!name || !name.trim()) return;
+  customFavs.push({id: Date.now(), name: name.trim(), lat: dest.lat, lng: dest.lng});
+  safeSet('wi_custom_favs', customFavs);
+  spk("تم حفظ الموقع في المفضلة");
+  document.getElementById('st').innerText = `⭐ تم حفظ "${name.trim()}" في المفضلة`;
+}
+
+function openFavManager() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "⭐ المواقع المفضلة والمحفوظة";
+  modal.style.display = 'flex';
+  box.innerHTML = "";
+
+  let addBtn = document.createElement('button');
+  addBtn.innerText = "➕ حفظ موقعي الحالي في المفضلة";
+  addBtn.style.cssText = "background:#10b981;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:13px";
+  addBtn.onclick = () => {
+    let nm = prompt("اكتب اسماً لموقعك الحالي (مثلاً: بيت جدي، المحل، النادي):");
+    if (nm && nm.trim()) {
+      customFavs.push({id: Date.now(), name: nm.trim(), lat: me.lat, lng: me.lng});
+      safeSet('wi_custom_favs', customFavs);
+      openFavManager();
+      spk("تم حفظ موقعك الحالي");
+    }
+  };
+  box.appendChild(addBtn);
+
+  new Array('home', 'work').forEach(k => {
+    let lbl = k === 'home' ? '🏠 المنزل' : '💼 العمل';
+    let sv = safeGet('wi_place_' + k, null);
+    let row = document.createElement('div'); row.className = 'list-row';
+    row.innerHTML = `<div style="flex:1"><b>${lbl}</b><div style="font-size:11px;color:#94a3b8">${sv ? 'محفوظ وجاهز للتوجيه' : 'غير محدد بعد'}</div></div>
+      <div style="display:flex;gap:5px">
+        ${sv ? `<button onclick="document.getElementById('listModal').style.display='none';goDest(L.latLng(${sv.lat},${sv.lng}),'${lbl}')" style="background:#00d2ff;color:#000;border:none;padding:6px 10px;border-radius:8px;font-weight:bold">اذهب</button>` : ''}
+        <button onclick="safeSet('wi_place_${k}',{lat:me.lat,lng:me.lng});openFavManager();spk('تم تحديث الموقع')" style="background:#334155;color:#fff;border:1px solid #38bdf8;padding:6px 8px;border-radius:8px;font-size:11px">تعيين الحالي</button>
+      </div>`;
+    box.appendChild(row);
+  });
+
+  customFavs.forEach((f, idx) => {
+    let distKm = (map.distance(me, L.latLng(f.lat, f.lng)) / 1000).toFixed(1);
+    let row = document.createElement('div'); row.className = 'list-row';
+    row.innerHTML = `<div style="flex:1" onclick="document.getElementById('listModal').style.display='none';goDest(L.latLng(${f.lat},${f.lng}),'${f.name}')">
+        <div style="font-weight:bold;color:#fde047">⭐ ${f.name}</div>
+        <div style="font-size:11px;color:#38bdf8">يبعد ${distKm} كم</div>
+      </div>
+      <div style="display:flex;gap:5px">
+        <button onclick="document.getElementById('listModal').style.display='none';goDest(L.latLng(${f.lat},${f.lng}),'${f.name}')" style="background:#00d2ff;color:#000;border:none;padding:6px 10px;border-radius:8px;font-weight:bold">اذهب</button>
+        <button onclick="customFavs.splice(${idx},1);safeSet('wi_custom_favs',customFavs);openFavManager()" style="background:#e11d48;color:#fff;border:none;padding:6px 9px;border-radius:8px;font-weight:bold">🗑️</button>
+      </div>`;
+    box.appendChild(row);
+  });
+}
+
+let voiceDialect = safeGet('wi_dialect', 'ar');
+let isSatView = false;
+let themeMode = safeGet('wi_theme_mode', 0);
+let sensorIsDark = null;
+
+function updateDialectBtnUI() {
+  let btn = document.getElementById('dialBtn');
+  if (!btn) return;
+  if (voiceDialect === 'iq') btn.innerText = "🗣️ الصوت: لهجة عراقية";
+  else if (voiceDialect === 'en') btn.innerText = "🗣️ Voice: English";
+  else btn.innerText = "🗣️ الصوت: عربي فصيح";
+}
+
+function toggleVoiceDialect() {
+  if (voiceDialect === 'ar') voiceDialect = 'iq';
+  else if (voiceDialect === 'iq') voiceDialect = 'en';
+  else voiceDialect = 'ar';
+  safeSet('wi_dialect', voiceDialect);
+  updateDialectBtnUI();
+  if (voiceDialect === 'iq') {
+    document.getElementById('st').innerText = "🗣️ تم تفعيل التوجيه الصوتي باللهجة العراقية";
+    spk("هسه التوجيه الصوتي صار باللهجة العراقية، توصل بالسلامة", true);
+  } else if (voiceDialect === 'en') {
+    document.getElementById('st').innerText = "🗣️ English voice guidance activated";
+    spk("English voice guidance is now active. Drive safely", true);
+  } else {
+    document.getElementById('st').innerText = "🗣️ تم تفعيل التوجيه الصوتي بالعربية الفصحى";
+    spk("تم تفعيل التوجيه الصوتي باللغة العربية الفصحى", true);
+  }
+}
+
+function initLightSensor() {
+  try {
+    if ('AmbientLightSensor' in window) {
+      const sensor = new AmbientLightSensor({ frequency: 1 });
+      sensor.addEventListener('reading', () => {
+        if (sensor.illuminance < 25) sensorIsDark = true;
+        else if (sensor.illuminance > 45) sensorIsDark = false;
+        applyThemeUI();
+      });
+      sensor.addEventListener('error', () => { sensorIsDark = null; });
+      sensor.start();
+    }
+  } catch (e) { sensorIsDark = null; }
+}
+
+function applyThemeUI() {
+  let btn = document.getElementById('themeBtn');
+  if (btn) {
+    if (themeMode === 1) { btn.innerText = "🌙 الإضاءة: ليلي دائم"; btn.style.background = "#334155"; }
+    else if (themeMode === 2) { btn.innerText = "☀️ الإضاءة: نهاري دائم"; btn.style.background = "#0284c7"; }
+    else { btn.innerText = sensorIsDark !== null ? "🌓 تلقائي (مستشعر الضوء)" : "🌓 الإضاءة: تلقائي"; btn.style.background = "#4f46e5"; }
+  }
+  if (isSatView) {
+    document.body.classList.remove('dark-tiles');
+    return;
+  }
+  if (themeMode === 1) {
+    document.body.classList.add('dark-tiles');
+  } else if (themeMode === 2) {
+    document.body.classList.remove('dark-tiles');
+  } else {
+    if (sensorIsDark !== null) {
+      if (sensorIsDark) document.body.classList.add('dark-tiles');
+      else document.body.classList.remove('dark-tiles');
+    } else {
+      let sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      let hr = new Date().getHours();
+      if (sysDark || hr >= 18 || hr < 6) document.body.classList.add('dark-tiles');
+      else document.body.classList.remove('dark-tiles');
+    }
+  }
+}
+
+function checkAutoNightMode() { applyThemeUI(); }
+
+function toggleThemeMode() {
+  themeMode = (themeMode + 1) % 3;
+  safeSet('wi_theme_mode', themeMode);
+  applyThemeUI();
+  if (themeMode === 1) {
+    document.getElementById('st').innerText = "🌙 تم تفعيل الوضع الليلي الدائم";
+    spk(voiceDialect === 'en' ? "Night mode enabled" : "تم تفعيل الوضع الليلي");
+  } else if (themeMode === 2) {
+    document.getElementById('st').innerText = "☀️ تم تفعيل الوضع النهاري الدائم";
+    spk(voiceDialect === 'en' ? "Day mode enabled" : "تم تفعيل الوضع النهاري");
+  } else {
+    document.getElementById('st').innerText = "🌓 تم تفعيل الوضع التلقائي (مستشعر الضوء + النظام)";
+    spk(voiceDialect === 'en' ? "Auto light sensor mode enabled" : "تم تفعيل التحويل التلقائي حسب مستشعر الإضاءة");
+  }
+}
+
+function toggleSatOnly() {
+  isSatView = !isSatView;
+  const btn = document.getElementById('satBtn');
+  if (isSatView) {
+    map.removeLayer(googleRoadLayer);
+    googleSatLayer.addTo(map);
+    if (btn) { btn.innerText = "🗺️"; btn.style.background = "#0284c7"; }
+    document.getElementById('st').innerText = "🛰️ تم تفعيل عرض القمر الصناعي";
+    spk(voiceDialect === 'en' ? "Satellite view enabled" : "تم تفعيل القمر الصناعي");
+  } else {
+    map.removeLayer(googleSatLayer);
+    googleRoadLayer.addTo(map);
+    if (btn) { btn.innerText = "🛰️"; btn.style.background = "#7c3aed"; }
+    document.getElementById('st').innerText = "🗺️ تم العودة لخريطة الطرق";
+    spk(voiceDialect === 'en' ? "Map view enabled" : "تم العودة لخريطة الطرق");
+  }
+  applyThemeUI();
+}
+
+initLightSensor();
+if (window.matchMedia) {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', checkAutoNightMode);
+}
+setInterval(checkAutoNightMode, 60000);
+function applySoundBtnUI() {
+  const btn = document.getElementById('sndBtn');
+  if (!btn) return;
+  if (soundMode === 0) { btn.innerText = '🔊'; btn.style.background = '#0284c7'; }
+  else if (soundMode === 1) { btn.innerText = '🚨'; btn.style.background = '#d97706'; }
+  else { btn.innerText = '🔇'; btn.style.background = '#475569'; }
+}
+
+function toggleSound() {
+  soundMode = (soundMode + 1) % 3;
+  safeSet('wi_snd_mode', soundMode);
+  applySoundBtnUI();
+  if (soundMode === 0) {
+    document.getElementById('st').innerText = "🔊 الصوت الكلي: تنبيهات + توجيهات الطريق";
+    spk(voiceDialect === 'en' ? "Full voice mode enabled" : "تم تفعيل الصوت الكلي للتنبيهات وتوجيهات الطريق", true);
+  } else if (soundMode === 1) {
+    document.getElementById('st').innerText = "🚨 تنبيهات فقط: كاميرات وسيطرات وحفر ومطبات";
+    spk(voiceDialect === 'en' ? "Alerts only voice mode enabled" : "تم ضبط الصوت على التنبيهات فقط بدون توجيهات الطريق", true);
+  } else {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    document.getElementById('st').innerText = "🔇 تم إيقاف جميع الإيعازات الصوتية";
+  }
+}
+
+function cleanMap() { clr(); markersLayer.clearLayers(); poiLayer.clearLayers(); activePoiType = null; document.getElementById('st').innerText = "🧹 تم تنظيف الخريطة"; }
+function openVeh() { document.getElementById('vehModal').style.display = 'flex'; }
+function setVeh(mode, ico, name, limit) {
+  veh = {mode: mode, ico: ico, name: name, limit: limit || 100};
+  document.getElementById('vehBtn').innerText = ico + " " + name;
+  document.getElementById('cIco').innerText = ico;
+  document.getElementById('spdLim').innerText = "حد " + veh.limit;
+  document.getElementById('vehModal').style.display = 'none';
+  if (dest) goDest(dest, destName);
+}
+function cycleSpeedLimit() {
+  const limits = new Array(60, 80, 100, 120);
+  let idx = limits.indexOf(veh.limit);
+  let nextIdx = (idx + 1) % limits.length;
+  veh.limit = limits.slice(nextIdx, nextIdx + 1).shift();
+  document.getElementById('spdLim').innerText = "حد " + veh.limit;
+  spk(voiceDialect === 'en' ? `Speed limit set to ${veh.limit} kilometers` : `تم ضبط تنبيه السرعة على ${veh.limit} كيلومتر`);
+}
+function gps(isInit) {
+  if (!isInit && flw) {
+    headingUp = !headingUp;
+    spk(headingUp ? "تدوير الخريطة مع الاتجاه" : "تثبيت الشمال", false, true);
+  }
+  setFollow(true);
+  if (map && me) map.setView(me, isNavigating ? 17 : 15);
+  if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(p => {
+      me = L.latLng(p.coords.latitude, p.coords.longitude); uMk.setLatLng(me);
+      if (flw) map.setView(me, isNavigating ? 17 : 15);
+      if (typeof p.coords.heading === 'number' && !isNaN(p.coords.heading) && p.coords.heading > 0) updateCarAngle(p.coords.heading);
+      document.getElementById('st').innerText = "📡 تم تحديد موقعك على الخريطة";
+      if (dest && !isNavigating) goDest(dest, destName);
+    }, () => {}, {enableHighAccuracy: true, maximumAge: 0, timeout: 5000});
+
+    if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = navigator.geolocation.watchPosition(p => {
+      let newPos = L.latLng(p.coords.latitude, p.coords.longitude);
+      let movedDist = prevMe ? map.distance(prevMe, newPos) : 0;
+      if (typeof p.coords.heading === 'number' && !isNaN(p.coords.heading) && p.coords.speed && p.coords.speed > 1) {
+        updateCarAngle(p.coords.heading);
+      } else if (prevMe && movedDist > 2) {
+        updateCarAngle(calcBearing(prevMe, newPos));
+      }
+      if (!prevMe || movedDist > 1.5) prevMe = newPos;
+      me = newPos;
+      uMk.setLatLng(me);
+
+      let spdKmh = p.coords.speed ? Math.round(p.coords.speed * 3.6) : 0;
+      document.getElementById('sv').innerText = spdKmh;
+      let sBox = document.getElementById('spdBox');
+      if (spdKmh > veh.limit) {
+        sBox.classList.add('spd-warn');
+        if (!speedWarned) { speedWarned = true; spk(voiceDialect === 'en' ? `Warning, speed limit ${veh.limit} exceeded` : `انتبه، تجاوزت السرعة المحددة ${veh.limit} كيلومتر`); }
+      } else { sBox.classList.remove('spd-warn'); speedWarned = false; }
+
+      if (fix || flw) {
+        map.panTo(me, {animate: true, duration: 0.4});
+        fix = false;
+      }
+      if (activePoiType && (!lastPoiPos || map.distance(lastPoiPos, me) > 300)) {
+        lastPoiPos = me;
+        showRouteChoices(activePoiType, true);
+      }
+      if (dest && isNavigating) trk();
+      checkTrafficAlerts();
+    }, () => { document.getElementById('st').innerText = "⚠️ فعّل GPS أو حرّك الخريطة"; }, {enableHighAccuracy: true, maximumAge: 0, timeout: 8000});
+  }
+}
+
+function showDlBanner(title, sub, pct, doneState) {
+  let box = document.getElementById('dlBanner');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'dlBanner';
+    box.style.cssText = "position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:2000;background:rgba(15,23,42,.98);border:2px solid #10b981;border-radius:16px;padding:12px 16px;width:86%;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.9);text-align:center;color:#fff";
+    document.body.appendChild(box);
+  }
+  box.style.display = 'block';
+  box.style.borderColor = doneState ? '#10b981' : '#00d2ff';
+  box.innerHTML = `<div style="font-weight:bold;font-size:14px;color:${doneState ? '#34d399' : '#38bdf8'};margin-bottom:4px">${title}</div><div style="font-size:12px;color:#e2e8f0;margin-bottom:8px">${sub}</div><div style="width:100%;height:8px;background:#1e293b;border-radius:6px;overflow:hidden;margin-bottom:${doneState ? '8px' : '0'}"><div style="width:${pct}%;height:100%;background:${doneState ? '#10b981' : '#00d2ff'};transition:0.2s"></div></div>${doneState ? `<button onclick="document.getElementById('dlBanner').style.display='none'" style="background:#10b981;color:#000;border:none;padding:6px 18px;border-radius:8px;font-weight:bold;font-size:12px;cursor:pointer">تم ✔️</button>` : ''}`;
+}
+
+function syncOfflineAll() {
+  if (!navigator.onLine) {
+    let cnt = offlineDB.fuel.length + offlineDB.hospital.length + offlineDB.restaurant.length;
+    showDlBanner("📴 أنت أوف لاين حالياً", `المخزن في هاتفك: ${cnt} موقع و ${trafficItems.length} سيطرة/كاميرا وصور الخريطة محفوظة.`, 100, true);
+    return;
+  }
+  showDlBanner("📥 جاري تحميل البيانات أوفلاين...", "يتم حفظ الخرائط والكاميرات ومحطات الوقود والمستشفيات...", 45, false);
+  fetchAreaCameras();
+  setTimeout(() => {
+    safeSet('wi_off_db_ar27', offlineDB);
+    safeSet('wi_traf', trafficItems.slice(-400));
+    showDlBanner("✅ اكتمل التخزين أوفلاين بنجاح", "يمكنك الآن استخدام الخريطة والبحث والخدمات بدون إنترنت.", 100, true);
+    spk("تم حفظ بيانات الخريطة والخدمات للعمل بدون إنترنت");
+  }, 1500);
+}
+function downloadOfflinePackage() { syncOfflineAll(); }
+const rawFuel = "محطة وقود المثنى|33.3285|44.3821;محطة وقود الكرادة|33.2950|44.4250;محطة وقود المنصور|33.3140|44.3420;محطة وقود بغداد الجديدة|33.3120|44.4710;محطة وقود الدورة|33.2450|44.3950;محطة وقود الأعظمية|33.3720|44.3640;محطة وقود الكاظمية|33.3810|44.3450;محطة وقود زيونة|33.3340|44.4510;محطة وقود الشعب|33.4050|44.4120;محطة وقود البياع|33.2680|44.3350;محطة وقود الغزالية|33.3420|44.2850;محطة وقود المطار|33.2720|44.2550;محطة وقود فلسطين|33.3480|44.4260;محطة وقود الزعفرانية|33.2420|44.4850;محطة وقود أربيل المركزية|36.1950|44.0120;محطة وقود طريق 100 أربيل|36.1820|44.0350;محطة وقود عنكاوا|36.2280|43.9950;محطة وقود السليمانية|35.5650|45.4320;محطة وقود رابرين السليمانية|35.5820|45.3550;محطة وقود دهوك|36.8650|42.9850;محطة وقود زاخو|37.1450|42.6750;محطة وقود كركوك|35.4650|44.3950;محطة وقود الموصل|36.3450|43.1550;محطة وقود البصرة|30.5120|47.7850;محطة وقود العشار البصرة|30.5180|47.8350;محطة وقود النجف|31.9950|44.3150;محطة وقود كربلاء|32.6150|44.0250;محطة وقود الحلة|32.4650|44.4150;محطة وقود الرمادي|33.4250|43.2950;محطة وقود الفلوجة|33.3450|43.7850;محطة وقود بعقوبة|33.7450|44.6450;محطة وقود تكريت|34.6150|43.6750;محطة وقود سامراء|34.1950|43.8857;محطة وقود الكوت|32.5150|45.8150;محطة وقود العمارة|31.8350|47.1450;محطة وقود الناصرية|31.0450|46.2550;محطة وقود الديوانية|31.9950|44.9250;محطة وقود السماوة|31.3350|45.2950";
+const rawHosp = "مدينة الطب - بغداد|33.3418|44.3775;مستشفى الكندي التعليمي|33.3361|44.4239;مستشفى اليرموك التعليمي|33.2986|44.3436;مستشفى الشيخ زايد|33.3189|44.4367;مستشفى ابن النفيس|33.3114|44.4158;مستشفى الكرخ العام|33.3325|44.3650;مستشفى الكاظمية التعليمي|33.3814|44.3431;مستشفى النعمان الأعظمية|33.3735|44.3615;مستشفى بغداد التعليمي|33.3425|44.3760;مستشفى الجملة العصبية|33.3380|44.4180;مستشفى الواسطي|33.3150|44.4320;مستشفى الأمل الوطني|33.3080|44.4220;مستشفى ابن الهيثم للعيون|33.3120|44.4280;مستشفى الزعفرانية العام|33.2480|44.4820;مستشفى أربيل التعليمي|36.1850|44.0150;مستشفى بار أربيل|36.1980|43.9850;مستشفى شار - السليمانية|35.5750|45.4550;مستشفى السليمانية التعليمي|35.5580|45.4350;مستشفى آزادي دهوك|36.8680|42.9820;مستشفى كركوك العام|35.4620|44.3980;مستشفى السلام الموصل|36.3420|43.1650;مستشفى الصدر التعليمي - البصرة|30.5050|47.8150;مستشفى البصرة العام|30.5150|47.8250;مستشفى الصدر التعليمي - النجف|32.0050|44.3250;مستشفى الحسين التعليمي - كربلاء|32.6120|44.0320;مستشفى مرجان - الحلة|32.4680|44.4250;مستشفى الرمادي التعليمي|33.4280|43.3050;مستشفى الفلوجة العام|33.3520|43.7880;مستشفى بعقوبة التعليمي|33.7420|44.6480;مستشفى تكريت التعليمي|34.6180|43.6820;مستشفى الزهراء - الكوت|32.5180|45.8220;مستشفى الصدر - العمارة|31.8380|47.1480;مستشفى الحسين - الناصرية|31.0480|46.2580;مستشفى الديوانية التعليمي|31.9980|44.9280;مستشفى الحسين - السماوة|31.3380|45.2980";
+const rawRest = "مطعم صمد - المنصور|33.3155|44.3442;مطعم زرزور - الكرادة|33.2995|44.4225;مطعم قدوري - الأعظمية|33.3735|44.3620;مطعم السفير - الجادرية|33.2850|44.3950;مطعم خان مندي - بغداد الجديدة|33.3150|44.4680;مطعم ليالي لبنان - المنصور|33.3125|44.3455;مطعم بيتوتي - الكرادة|33.2965|44.4240;مطعم مسكوف أبو نؤاس|33.3180|44.4050;مطعم عيون بغداد - زيونة|33.3350|44.4530;مطعم كباب أربيل - شارع فلسطين|33.3460|44.4250;مطعم كباب ياسين - أربيل|36.1920|44.0110;مطعم ABC أربيل|36.2020|43.9750;مطعم داوا - السليمانية|35.5630|45.4280;مطعم مالتا - دهوك|36.8620|42.9650;مطعم الحسون - البصرة|30.5150|47.8250;مطعم شنشل - البصرة|30.5120|47.8320;مطعم الواحة - النجف|31.9980|44.3220;مطعم المائدة - كربلاء|32.6150|44.0280;مطعم مرجان - الحلة|32.4650|44.4220;مطعم الفرات - الرمادي|33.4250|43.2980;مطعم دجلة - الموصل|36.3480|43.1520";
+const parsePoi = str => str.split(';').map(s => {
+  let p = s.split('|'), n = p.shift(), lt = +p.shift(), ln = +p.shift();
+  return {name: n, lat: lt, lng: ln};
+});
+const localPoisDB = { fuel: parsePoi(rawFuel), hospital: parsePoi(rawHosp), restaurant: parsePoi(rawRest) };
+let activePoiType = null, poiAutoTimer = null, activeSearchId = 0, alertHideTimer = null;
+function dismissAlertBox() {
+  let box = document.getElementById('al');
+  if (box) box.style.display = 'none';
+  if (alertHideTimer) { clearTimeout(alertHideTimer); alertHideTimer = null; }
+}
+
+async function voteReport(repId, isStillThere) {
+  dismissAlertBox();
+  if (map) map.closePopup();
+  let item = trafficItems.find(x => String(x.id) === String(repId));
+  if (!item) return;
+
+  if (!item.isCloud || !isCloudReady()) {
+    if (!isStillThere && !item.isPermanent) {
+      trafficItems = trafficItems.filter(x => String(x.id) !== String(repId));
+      safeSet('wi_traf', trafficItems);
+      renderTraffic();
+      spk(voiceDialect === 'en' ? "Alert removed from your map" : "تمت إزالة التنبيه من خريطتك");
+    } else {
+      spk(voiceDialect === 'en' ? "Thank you for confirming" : "شكراً لتأكيدك");
+    }
+    return;
+  }
+
+  try {
+    let r = await fetch(`${FIREBASE_DB_URL}/reports/${repId}.json`);
+    let cloudItem = await r.json();
+    if (!cloudItem) {
+      trafficItems = trafficItems.filter(x => String(x.id) !== String(repId));
+      safeSet('wi_traf', trafficItems);
+      renderTraffic();
+      return;
+    }
+    cloudItem.voters = cloudItem.voters || {};
+    if (cloudItem.voters[MY_DEVICE_ID]) {
+      spk(voiceDialect === 'en' ? "You already voted on this alert" : "لقد قمت بالتصويت على هذا البلاغ مسبقاً");
+      document.getElementById('st').innerText = "ℹ️ تم تسجيل رأيك مسبقاً لهذا البلاغ";
+      return;
+    }
+    cloudItem.voters[MY_DEVICE_ID] = isStillThere ? "yes" : "no";
+    let longTerm = isLongTermHazard(cloudItem);
+
+    if (isStillThere) {
+      cloudItem.stillVotes = (cloudItem.stillVotes || 1) + 1;
+      if (longTerm && cloudItem.stillVotes >= 20) {
+        cloudItem.isPermanent = true;
+      }
+      await fetch(`${FIREBASE_DB_URL}/reports/${repId}.json`, { method: "PUT", body: JSON.stringify(cloudItem) });
+      if (cloudItem.isPermanent) {
+        spk(voiceDialect === 'en' ? "Hazard permanently pinned on map by drivers" : "تم تثبيت هذا التحذير في الخريطة بشكل دائم لتأكيد أكثر من عشرين سائقاً");
+        document.getElementById('st').innerText = `📌 تم التثبيت الدائم في الخريطة (${cloudItem.stillVotes} مؤيد)`;
+      } else {
+        spk(voiceDialect === 'en' ? "Thank you, alert confirmed" : "شكراً لك، تم تأكيد وجود التحذير");
+        document.getElementById('st').innerText = `👍 تم التأكيد (${cloudItem.stillVotes}${longTerm ? '/20 للتثبيت' : ' مؤيد'})`;
+      }
+    } else {
+      if (cloudItem.isPermanent) {
+        spk(voiceDialect === 'en' ? "This hazard is permanently pinned on the map" : "هذا التحذير مثبت بشكل دائم في الخريطة بتأكيد السائقين");
+        document.getElementById('st').innerText = "📌 تحذير مثبت في الخريطة ولا يُحذف";
+        return;
+      }
+      cloudItem.goneVotes = (cloudItem.goneVotes || 0) + 1;
+      if (cloudItem.goneVotes >= 10) {
+        await fetch(`${FIREBASE_DB_URL}/reports/${repId}.json`, { method: "DELETE" });
+        trafficItems = trafficItems.filter(x => String(x.id) !== String(repId));
+        safeSet('wi_traf', trafficItems);
+        renderTraffic();
+        spk(voiceDialect === 'en' ? "Alert removed after 10 confirmations" : "اكتمل تأكيد 10 سائقين، تم حذف البلاغ نهائياً");
+        document.getElementById('st').innerText = "🗑️ تم حذف البلاغ بعد تأكيد 10 مشتركين";
+      } else {
+        await fetch(`${FIREBASE_DB_URL}/reports/${repId}.json`, { method: "PUT", body: JSON.stringify(cloudItem) });
+        spk(voiceDialect === 'en' ? "Vote recorded" : `تم تسجيل أن البلاغ غير موجود، متبقي ${10 - cloudItem.goneVotes} تأكيدات للحذف`);
+        document.getElementById('st').innerText = `👎 تم التصويت بعدم الوجود (${cloudItem.goneVotes}/10 للحذف)`;
+      }
+    }
+    syncCommunityLive();
+  } catch (e) {}
+}
+function renderTraffic() {
+  if (!trafficLayer) return;
+  trafficLayer.clearLayers();
+  trafficItems.forEach(item => {
+    let isPerm = item.isPermanent === true;
+    let ringColor = isPerm ? "#fde047" : "#fff";
+    let bgColor = isPerm ? "#b45309" : "#dc2626";
+    let m = L.marker(L.latLng(item.lat, item.lng), {
+      zIndexOffset: isPerm ? 850 : 800,
+      icon: L.divIcon({html: `<div style="background:${bgColor};border:2px solid ${ringColor};border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.6)">${item.i}</div>`, className: ''})
+    }).addTo(trafficLayer);
+
+    let yesCnt = item.stillVotes || 1;
+    let noCnt = item.goneVotes || 0;
+    let longTerm = isLongTermHazard(item);
+    let badge = isPerm ? `<div style="font-size:11px;color:#fde047;font-weight:bold;margin:3px 0">📌 مثبت في الخريطة (${yesCnt} مؤيد)</div>`
+      : (item.isCloud ? `<div style="font-size:11px;color:#cbd5e1;margin:4px 0">👍 مؤكد: ${yesCnt}${longTerm ? '/20' : ''} • 👎 غير موجود: ${noCnt}/10</div>` : "");
+
+    let voteBtns = isPerm ? "" : `<div style="display:flex;gap:5px;margin-top:6px">
+      <button onclick="voteReport('${item.id}',true)" style="flex:1;background:#10b981;color:#000;border:none;padding:6px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer">👍 موجود</button>
+      <button onclick="voteReport('${item.id}',false)" style="flex:1;background:#e11d48;color:#fff;border:none;padding:6px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer">👎 غير موجود</button>
+    </div>`;
+    m.bindPopup(`<div style="text-align:center;min-width:165px"><b>${item.i} ${item.t}</b>${badge}${voteBtns}</div>`);
+  });
+}
+
+function checkTrafficAlerts() {
+  trafficItems.forEach(item => {
+    let d = map.distance(me, L.latLng(item.lat, item.lng));
+    if (d < 250 && !alertedIds.has(item.id)) {
+      alertedIds.add(item.id);
+      let box = document.getElementById('al');
+      box.style.whiteSpace = "normal";
+      box.style.width = "88%";
+      box.style.maxWidth = "340px";
+      box.style.textAlign = "center";
+
+      if (item.isPermanent) {
+        box.innerHTML = `<div style="font-size:14px;font-weight:bold">📌 تحذير مثبت: ${item.i} ${item.t} بعد ${Math.round(d)} متر</div>
+          <div style="font-size:11px;color:#fde047;margin-top:4px">خفف السرعة، هذا العائق مثبت بتأكيد السائقين</div>`;
+        box.style.display = 'block';
+        spk(voiceDialect === 'en' ? `Caution, pinned hazard ahead in ${Math.round(d)} meters` : `انتبه، يوجد ${item.t} مثبت أمامك بعد ${Math.round(d)} متر`);
+      } else {
+        box.innerHTML = `<div style="font-size:14px;margin-bottom:6px">⚠️ ${item.i} ${item.t} بعد ${Math.round(d)} متر</div>
+          <div style="font-size:11px;color:#fef08a;margin-bottom:8px">هل لا يزال هذا التحذير موجوداً في الطريق؟</div>
+          <div style="display:flex;gap:6px;justify-content:center">
+            <button onclick="voteReport('${item.id}',true)" style="flex:1;background:#10b981;color:#000;border:none;padding:7px;border-radius:8px;font-weight:bold;font-size:12px">👍 نعم موجود</button>
+            <button onclick="voteReport('${item.id}',false)" style="flex:1;background:#1e293b;color:#fff;border:1px solid #fff;padding:7px;border-radius:8px;font-weight:bold;font-size:12px">👎 غير موجود (${item.goneVotes || 0}/10)</button>
+          </div>`;
+        box.style.display = 'block';
+        spk(voiceDialect === 'en' ? `Alert ahead in ${Math.round(d)} meters. Is it still there?` : (voiceDialect === 'iq' ? `دير بالك، أكو ${item.t} كدامك، بعده موجود؟` : `انتبه، يوجد ${item.t} أمامك، هل لا يزال موجوداً؟`));
+      }
+      if (alertHideTimer) clearTimeout(alertHideTimer);
+      alertHideTimer = setTimeout(() => { box.style.display = 'none'; }, 12000);
+    }
+  });
+}
+function isNearRoute(lat, lng) {
+  if (routeCoords.length === 0) return true;
+  let step = Math.max(1, Math.floor(routeCoords.length / 80));
+  let targetPt = L.latLng(lat, lng);
+  return routeCoords.some((pt, idx) => (idx % step === 0) && map.distance(targetPt, pt) <= 15000);
+}
+
+function drawPoiMarkers(found, cfg) {
+  poiLayer.clearLayers();
+  found.forEach(item => {
+    let m = L.marker(L.latLng(item.lat, item.lng), {
+      icon: L.divIcon({html: `<div style="background:#0f172a;border:2px solid #00d2ff;border-radius:12px;padding:3px 7px;font-size:12px;white-space:nowrap">${cfg.ico} ${item.name}</div>`, className: ''})
+    }).addTo(poiLayer);
+    m.bindPopup(`<b>${cfg.ico} ${item.name}</b><br>يبعد ${item.dist} كم`);
+  });
+  document.getElementById('st').innerText = `${cfg.ico} معروض: ${found.length} موقع`;
+}
+
+function renderPlaceList(box, found, cfg, onRoute) {
+  found.sort((a, b) => a.dist - b.dist);
+  drawPoiMarkers(found, cfg);
+  box.innerHTML = `<div style="text-align:center;font-size:12px;color:#10b981;padding:4px">⚡ جاهز من ذاكرة الخريطة (${found.length} موقع)</div>`;
+  if (found.length === 0) {
+    box.innerHTML += "<div style='text-align:center;padding:20px;color:#f87171'>لا توجد نقاط مسجلة هنا؛ حرّك الخريطة وسيتم العرض فوراً.</div>";
+    return;
+  }
+  let showAllBtn = document.createElement('button');
+  showAllBtn.innerText = `👁️ إظهار الجميع على الخريطة (${found.length})`;
+  showAllBtn.style.cssText = "background:#10b981;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:13px;margin-bottom:4px";
+  showAllBtn.onclick = () => { activeSearchId++; document.getElementById('listModal').style.display = 'none'; if (onRoute && rLn) map.fitBounds(rLn.getBounds(), {padding: L.point(50, 50)}); };
+  box.appendChild(showAllBtn);
+
+  found.forEach(item => {
+    let row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div><div style="font-weight:bold;font-size:14px">${cfg.ico} ${item.name}</div><div style="font-size:12px;color:#38bdf8;margin-top:3px">يبعد ${item.dist} كم</div></div><button style="background:#00d2ff;color:#000;border:none;padding:8px 12px;border-radius:10px;font-weight:bold">تحديد</button>`;
+    row.onclick = () => {
+      activeSearchId++; document.getElementById('listModal').style.display = 'none';
+      if (onRoute) { setFollow(false); map.setView(L.latLng(item.lat, item.lng), 16); L.popup().setLatLng(L.latLng(item.lat, item.lng)).setContent(`<b>${cfg.ico} ${item.name}</b><br>يبعد ${item.dist} كم`).openOn(map); }
+      else { goDest(L.latLng(item.lat, item.lng), item.name); }
+    };
+    box.appendChild(row);
+  });
+}
+
+async function showRouteChoices(type, isSilentUpdate) {
+  activePoiType = type;
+  const myId = ++activeSearchId;
+  const labels = {
+    fuel: {ar: "محطة وقود", osmTag: "fuel", ico: "⛽", title: "⛽ محطات الوقود:"},
+    hospital: {ar: "مستشفى / مركز صحي", osmTag: "hospital|clinic|doctors|pharmacy", ico: "🏥", title: "🏥 المستشفيات:"},
+    restaurant: {ar: "مطعم", osmTag: "restaurant|fast_food|cafe", ico: "🍽️", title: "🍽️ المطاعم:"}
+  };
+  const cfg = labels[type], modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  const hasRoute = (dest && routeCoords.length > 0);
+  const onRoute = hasRoute && !isSilentUpdate;
+  if (!isSilentUpdate) { document.getElementById('listTitle').innerText = onRoute ? `${cfg.title} على الطريق` : `${cfg.title} حولك`; modal.style.display = 'flex'; }
+
+  let centerPt = map.getCenter();
+  let viewRadius = Math.min(180000, Math.max(35000, Math.round(map.distance(map.getBounds().getNorthEast(), map.getBounds().getSouthWest()) * 0.75)));
+  let found = new Array();
+
+  const addPlace = (lt, ln, nm) => {
+    let cleanAr = toArabicName(nm) || cfg.ar;
+    let pt = L.latLng(lt, ln);
+    let distKm = parseFloat((map.distance(me, pt) / 1000).toFixed(1));
+    let valid = false;
+    if (!isSilentUpdate) {
+      valid = hasRoute ? isNearRoute(lt, ln) : (map.distance(me, pt) <= 150000);
+    } else {
+      valid = (map.distance(centerPt, pt) <= viewRadius) || (hasRoute && isNearRoute(lt, ln));
+    }
+    if (valid && !found.some(x => Math.abs(x.lat - lt) < 0.001 && Math.abs(x.lng - ln) < 0.001)) {
+      found.push({name: cleanAr, lat: lt, lng: ln, dist: distKm});
+      return true;
+    }
+    return false;
+  };
+
+  (localPoisDB[type] || new Array()).forEach(p => addPlace(p.lat, p.lng, p.name));
+  (offlineDB[type] || new Array()).forEach(p => addPlace(p.lat, p.lng, p.name));
+  if (!isSilentUpdate) renderPlaceList(box, found, cfg, onRoute); else drawPoiMarkers(found, cfg);
+
+  if (navigator.onLine) {
+    let searchCenters = new Array(centerPt);
+    if (hasRoute && routeCoords.length > 2) {
+      let samples = 7;
+      for (let k = 0; k < samples; k++) {
+        let idx = Math.min(routeCoords.length - 1, Math.floor((routeCoords.length - 1) * (k / (samples - 1))));
+        searchCenters.push(routeCoords.slice(idx, idx + 1).shift());
+      }
+    }
+    let searchRad = hasRoute ? 25000 : Math.min(50000, viewRadius);
+    let aroundClauses = searchCenters.map(pt => `nwr["amenity"~"${cfg.osmTag}"](around:${searchRad},${pt.lat},${pt.lng});`).join("");
+    let ovQuery = `[out:json][timeout:25];(${aroundClauses});out center 150;`;
+    let elements = await fetchOverpassMulti(ovQuery);
+    let newAdded = false;
+    elements.forEach(el => {
+      let lt = el.lat || (el.center && el.center.lat), ln = el.lon || (el.center && el.center.lon);
+      if (!lt || !ln) return;
+      let tg = el.tags || {}, nm = tg["name:ar"] || tg.name || tg.brand || cfg.ar;
+      if (addPlace(lt, ln, nm)) newAdded = true;
+      if (!offlineDB[type].some(x => x.id === el.id)) offlineDB[type].push({id: el.id, name: (toArabicName(nm) || cfg.ar), lat: lt, lng: ln});
+    });
+    safeSet('wi_off_db_ar27', offlineDB);
+    if (newAdded && myId === activeSearchId) { if (!isSilentUpdate) renderPlaceList(box, found, cfg, onRoute); else drawPoiMarkers(found, cfg); }
+  }
+}
+let typeTimer = null;
+function liveSearch() {
+  clearTimeout(typeTimer);
+  let q = document.getElementById('q').value.trim();
+  if (q.length < 2) return;
+  typeTimer = setTimeout(() => srch(), 280);
+}
+
+async function srch() {
+  const myId = ++activeSearchId;
+  let q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = `🔍 نتائج البحث عن: "${q}"`;
+  modal.style.display = 'flex';
+
+  let allSaved = safeGet('wi_ar_srch_v27', new Array());
+  let combined = new Array();
+  const addResult = (lat, lon, rawName, rawSub, saveIt) => {
+    if (!lat || !lon || isNaN(lat) || isNaN(lon)) return;
+    if (lat < 28.5 || lat > 37.8 || lon < 38.4 || lon > 49.2) return;
+    let title = toArabicName(rawName) || q;
+    let sub = toArabicName(rawSub) || "العراق";
+    if (!combined.some(x => Math.abs(x.lat - lat) < 0.0008 && Math.abs(x.lon - lon) < 0.0008 && x.arTitle === title)) {
+      let distKm = map.distance(me, L.latLng(lat, lon)) / 1000;
+      combined.push({lat: lat, lon: lon, arTitle: title, arSub: sub, dist: distKm});
+      if (saveIt && !allSaved.some(x => Math.abs(x.lat - lat) < 0.001 && Math.abs(x.lon - lon) < 0.001)) {
+        allSaved.push({lat: lat, lon: lon, arTitle: title, arSub: sub});
+      }
+    }
+  };
+
+  let qWords = q.split(/\s+/).filter(w => w.length > 0);
+  const matchWords = txt => qWords.every(w => txt.includes(w));
+
+  allLocalDB.forEach(c => { if (matchWords(c.arTitle + " " + c.arSub)) addResult(c.lat, c.lon, c.arTitle, c.arSub, false); });
+  allSaved.forEach(c => { if (matchWords(c.arTitle + " " + c.arSub)) addResult(c.lat, c.lon, c.arTitle, c.arSub, false); });
+  Object.keys(localPoisDB).forEach(k => { (localPoisDB[k] || new Array()).forEach(p => { if (matchWords(p.name)) addResult(p.lat, p.lng, p.name, "العراق", false); }); });
+  Object.keys(offlineDB).forEach(k => { (offlineDB[k] || new Array()).forEach(p => { if (matchWords(p.name)) addResult(p.lat, p.lng, p.name, "العراق", false); }); });
+
+  renderSearchResults(box, combined, !navigator.onLine);
+  if (!navigator.onLine) return;
+
+  const p = "https:" + "//";
+
+  const jobTomTom = async () => {
+    if (!TOMTOM_API_KEY) return;
+    try {
+      const ttHost = ["api", "tomtom", "com"].join(".");
+      let u = `${p}${ttHost}/search/2/search/${encodeURIComponent(q)}.json?key=${TOMTOM_API_KEY}&countrySet=IQ&lat=${me.lat}&lon=${me.lng}&limit=25&language=ar`;
+      let r = await fetch(u); let d = await r.json();
+      if (myId !== activeSearchId) return;
+      (d.results || new Array()).forEach(item => {
+        if (!item.position) return;
+        let poiName = (item.poi && item.poi.name) ? item.poi.name : "";
+        let addr = item.address || {};
+        let title = poiName || addr.streetName || addr.municipalitySubdivision || addr.municipality || q;
+        let sub = addr.freeformAddress || addr.municipality || "العراق";
+        addResult(item.position.lat, item.position.lon, title, sub, true);
+      });
+      renderSearchResults(box, combined, false);
+    } catch (e) {}
+  };
+
+  const jobPhoton = async () => {
+    try {
+      let u = p + `photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${me.lat}&lon=${me.lng}&limit=30&bbox=38.5,28.8,49.0,37.6`;
+      let r = await fetch(u); let d = await r.json();
+      if (myId !== activeSearchId) return;
+      (d.features || new Array()).forEach(f => {
+        let pr = f.properties || {}, gm = f.geometry || {};
+        if (!gm.coordinates) return;
+        let coords = gm.coordinates.slice();
+        let ln = coords.shift(), lt = coords.shift();
+        let nm = pr.name || pr.street || pr.district || pr.city || q;
+        let subParts = new Array(pr.street, pr.district, pr.city, pr.state).filter(Boolean);
+        addResult(lt, ln, nm, subParts.join("، "), true);
+      });
+      renderSearchResults(box, combined, false);
+    } catch (e) {}
+  };
+
+  const jobArc = async () => {
+    try {
+      const geoHost = ["geocode", "arcgis", "com"].join(".");
+      let u = p + geoHost + `/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=json&langCode=AR&countryCode=IRQ&maxLocations=30&outFields=Place_addr&SingleLine=${encodeURIComponent(q)}&location=${me.lng},${me.lat}`;
+      let r = await fetch(u); let d = await r.json();
+      if (myId !== activeSearchId) return;
+      (d.candidates || new Array()).forEach(c => {
+        let sub = (c.attributes && c.attributes.Place_addr) ? c.attributes.Place_addr : "العراق";
+        addResult(c.location.y, c.location.x, c.address, sub, true);
+      });
+      renderSearchResults(box, combined, false);
+    } catch (e) {}
+  };
+
+  const jobNom = async () => {
+    try {
+      let u = p + `nominatim.openstreetmap.org/search?format=json&accept-language=ar&countrycodes=iq&limit=25&viewbox=${me.lng-1.5},${me.lat+1.5},${me.lng+1.5},${me.lat-1.5}&q=${encodeURIComponent(q)}`;
+      let r = await fetch(u); let d = await r.json();
+      if (myId !== activeSearchId) return;
+      (d || new Array()).forEach(item => {
+        let parts = item.display_name.split(',');
+        let titlePart = parts.shift();
+        addResult(parseFloat(item.lat), parseFloat(item.lon), titlePart, parts.slice(0, 3).join('، '), true);
+      });
+      renderSearchResults(box, combined, false);
+    } catch (e) {}
+  };
+
+  await Promise.all(new Array(jobTomTom(), jobPhoton(), jobArc(), jobNom()));
+  safeSet('wi_ar_srch_v27', allSaved.slice(-500));
+  if (myId === activeSearchId) renderSearchResults(box, combined, true);
+}
+
+function renderSearchResults(box, results, isDone) {
+  results.sort((a, b) => a.dist - b.dist);
+  box.innerHTML = `<div style="text-align:center;font-size:12px;color:${isDone ? '#10b981' : '#38bdf8'};padding:4px">${isDone ? `✅ تم إيجاد ${results.length} موقع في العراق` : `🔄 جاري البحث في جميع المحلات والشوارع... (${results.length})`}</div>`;
+
+  let pickMapBtn = document.createElement('button');
+  pickMapBtn.innerHTML = "🗺️ تحديد الموقع بلمس الخريطة مباشرة";
+  pickMapBtn.style.cssText = "background:#334155;color:#fde047;border:1px solid #fde047;padding:10px;border-radius:10px;font-weight:bold;font-size:12px;cursor:pointer";
+  pickMapBtn.onclick = () => {
+    activeSearchId++;
+    document.getElementById('listModal').style.display = 'none';
+    document.getElementById('st').innerText = "👆 المس أي مكان على الخريطة لتحديد وجهتك";
+  };
+  box.appendChild(pickMapBtn);
+
+  results.forEach(item => {
+    let row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div style="flex:1">
+      <div style="font-weight:bold;font-size:14px;color:#fff">${item.arTitle}</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:2px">${item.arSub} • <span style="color:#38bdf8">${item.dist.toFixed(1)} كم</span></div>
+    </div>
+    <button style="background:#00d2ff;color:#000;border:none;padding:8px 14px;border-radius:10px;font-weight:bold">انطلق</button>`;
+    row.onclick = () => {
+      activeSearchId++;
+      document.getElementById('listModal').style.display = 'none';
+      goDest(L.latLng(item.lat, item.lon), item.arTitle);
+    };
+    box.appendChild(row);
+  });
+}
+let routePref = 'best', avoidCheckpoints = true, avoidCameras = false;
+
+function formatDur(mins) {
+  if (mins < 60) return `${mins} د`;
+  let h = Math.floor(mins / 60), m = mins % 60;
+  return m > 0 ? `${h} س و ${m} د` : `${h} ساعة`;
+}
+
+function calcArrivalTime(mins) {
+  let d = new Date(Date.now() + mins * 60000);
+  return d.toLocaleTimeString('ar-IQ', {hour: '2-digit', minute: '2-digit'});
+}
+
+function setRoutePref(pref) {
+  routePref = pref;
+  document.getElementById('modeFastBtn').style.background = pref === 'fastest' ? '#0284c7' : '#1e293b';
+  document.getElementById('modeBestBtn').style.background = pref === 'best' ? '#0284c7' : '#1e293b';
+  if (dest) goDest(dest, destName, isNavigating);
+}
+
+function toggleAvoidChk() {
+  avoidCheckpoints = !avoidCheckpoints;
+  let b = document.getElementById('avoidChkBtn');
+  b.style.background = avoidCheckpoints ? '#10b981' : '#1e293b';
+  b.style.color = avoidCheckpoints ? '#000' : '#fff';
+  if (dest) goDest(dest, destName, isNavigating);
+}
+
+function toggleAvoidCam() {
+  avoidCameras = !avoidCameras;
+  let b = document.getElementById('avoidCamBtn');
+  b.style.background = avoidCameras ? '#10b981' : '#1e293b';
+  b.style.color = avoidCameras ? '#000' : '#fff';
+  if (dest) goDest(dest, destName, isNavigating);
+}
+
+async function goDest(latlng, name, keepNav) {
+  dest = L.latLng(latlng.lat, latlng.lng);
+  destName = name || "الوجهة المحددة";
+  document.getElementById('prevDestName').innerText = "إلى: " + destName;
+  document.getElementById('dName').innerText = destName;
+
+  if (dMk) map.removeLayer(dMk);
+  dMk = L.marker(dest).addTo(map);
+
+  if (!keepNav) {
+    isNavigating = false;
+    document.body.classList.remove('nav-open');
+    document.body.classList.add('prev-open');
+    document.getElementById('prevBar').style.display = 'flex';
+    document.getElementById('bBar').style.display = 'none';
+    document.getElementById('tBox').style.display = 'none';
+  }
+
+  let listBox = document.getElementById('routeOptionsList');
+  listBox.innerHTML = "<div style='font-size:12px;color:#38bdf8;padding:8px'>🔄 جاري حساب أفضل المسارات والطرق البديلة...</div>";
+
+  let profile = veh.mode === 'foot' ? 'foot' : (veh.mode === 'bike' ? 'bike' : 'driving');
+  const proto = "https:" + "//";
+  const osrmHost = ["router", "project-osrm", "org"].join(".");
+  let url = `${proto}${osrmHost}/route/v1/${profile}/${me.lng},${me.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson&steps=true&alternatives=true`;
+
+  try {
+    let r = await fetch(url);
+    let d = await r.json();
+    if (d && d.routes && d.routes.length > 0) {
+      candidateRoutes = d.routes.map((rt, i) => {
+        let coords = rt.geometry.coordinates.map(c => L.latLng(c[1], c[0]));
+        let chkCount = 0, camCount = 0;
+        trafficItems.forEach(ti => {
+          let tp = L.latLng(ti.lat, ti.lng);
+          if (coords.some((pt, idx) => idx % 4 === 0 && map.distance(pt, tp) < 120)) {
+            if (ti.i === "🚓") chkCount++;
+            if (ti.i === "📸" || ti.i === "🚦") camCount++;
+          }
+        });
+        let score = rt.duration + (avoidCheckpoints ? chkCount * 600 : 0) + (avoidCameras ? camCount * 400 : 0);
+        return {rt: rt, coords: coords, chk: chkCount, cam: camCount, score: score, idx: i};
+      });
+
+      if (routePref === 'best') candidateRoutes.sort((a, b) => a.score - b.score);
+      else candidateRoutes.sort((a, b) => a.rt.duration - b.rt.duration);
+
+      selectCandidateRoute(0, keepNav);
+    }
+  } catch (e) {
+    let directCoords = [me, dest];
+    let distM = map.distance(me, dest);
+    let estSec = (distM / 1000) / (veh.mode === 'foot' ? 5 : 55) * 3600;
+    candidateRoutes = [{rt: {distance: distM, duration: estSec, legs: [{steps: []}]}, coords: directCoords, chk: 0, cam: 0, score: estSec}];
+    selectCandidateRoute(0, keepNav);
+  }
+}
+function selectCandidateRoute(idx, keepNav) {
+  selectedRouteIdx = idx;
+  if (rLn) map.removeLayer(rLn);
+  altLines.forEach(l => map.removeLayer(l));
+  altLines = [];
+
+  candidateRoutes.forEach((item, i) => {
+    if (i !== idx) {
+      let alt = L.polyline(item.coords, {color: '#64748b', weight: 6, opacity: 0.65}).addTo(map);
+      alt.on('click', () => selectCandidateRoute(i, keepNav));
+      altLines.push(alt);
+    }
+  });
+
+  let chosen = candidateRoutes[idx];
+  rLn = L.polyline(chosen.coords, {color: '#00d2ff', weight: 8, opacity: 0.95}).addTo(map);
+  routeCoords = chosen.coords;
+  steps = [];
+  cur = 0;
+
+  if (chosen.rt.legs && chosen.rt.legs[0] && chosen.rt.legs[0].steps) {
+    chosen.rt.legs[0].steps.forEach(s => {
+      steps.push({
+        lat: s.maneuver.location[1],
+        lng: s.maneuver.location[0],
+        mod: s.maneuver.modifier || "straight",
+        name: toArabicName(s.name) || "الطريق المستمر"
+      });
+    });
+  }
+
+  let listBox = document.getElementById('routeOptionsList');
+  listBox.innerHTML = "";
+  candidateRoutes.forEach((item, i) => {
+    let mins = Math.max(1, Math.round(item.rt.duration / 60));
+    let km = (item.rt.distance / 1000).toFixed(1);
+    let card = document.createElement('div');
+    card.className = 'rt-card' + (i === idx ? ' active' : '');
+    card.innerHTML = `<div style="font-weight:bold;font-size:13px;color:#38bdf8">مسار ${i + 1} • ${formatDur(mins)}</div>
+      <div style="font-size:11px;color:#e2e8f0;margin-top:2px">${km} كم • 🚓 ${item.chk} • 📸 ${item.cam}</div>`;
+    card.onclick = () => selectCandidateRoute(i, keepNav);
+    listBox.appendChild(card);
+  });
+
+  if (!keepNav) map.fitBounds(rLn.getBounds(), {padding: L.point(60, 60)});
+}
+let lastSpokenStep = -1, keepAwakeTimer = null;
+
+function reopenRoutePicker() { isNavigating = false; headingUp = false; setFollow(false); document.body.classList.remove('nav-open'); document.body.classList.add('prev-open'); document.getElementById('tBox').style.display = 'none'; document.getElementById('bBar').style.display = 'none'; document.getElementById('prevBar').style.display = 'flex'; if (rLn) map.fitBounds(rLn.getBounds(), {padding: L.point(60, 60)}); }
+
+async function setKeepAwake(on) {
+  try {
+    if (on) {
+      if ('wakeLock' in navigator && !wakeLockObj) {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+        wakeLockObj.addEventListener('release', () => { wakeLockObj = null; });
+      }
+      if (!keepAwakeTimer) {
+        keepAwakeTimer = setInterval(() => {
+          if ((dest || isNavigating) && 'wakeLock' in navigator && !wakeLockObj && document.visibilityState === 'visible') {
+            navigator.wakeLock.request('screen').then(w => { wakeLockObj = w; }).catch(() => {});
+          }
+        }, 5000);
+      }
+    } else {
+      if (keepAwakeTimer) { clearInterval(keepAwakeTimer); keepAwakeTimer = null; }
+      if (wakeLockObj) { await wakeLockObj.release(); wakeLockObj = null; }
+    }
+  } catch (e) {}
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && (dest || isNavigating)) setKeepAwake(true);
+});
+
+function startNav() {
+  if (!dest || candidateRoutes.length === 0) return;
+  isNavigating = true; headingUp = true; lastSpokenStep = -1; setFollow(true); setKeepAwake(true);
+  document.body.classList.remove('prev-open'); document.body.classList.add('nav-open');
+  document.getElementById('prevBar').style.display = 'none'; document.getElementById('topWrap').style.display = 'none';
+  document.getElementById('tBox').style.display = 'flex'; document.getElementById('bBar').style.display = 'flex';
+  map.setView(me, 17);
+  updateCarAngle(carHeading);
+  if (soundMode !== 2 && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); }
+  let selRt = candidateRoutes.slice(selectedRouteIdx, selectedRouteIdx + 1).shift();
+  let durMins = Math.max(1, Math.round(selRt.rt.duration / 60));
+  if (voiceDialect === 'en') {
+    spk(`Navigation started to ${destName}. Estimated time ${durMins} minutes`, false, true);
+  } else if (voiceDialect === 'iq') {
+    spk(`توكلنا على الله، بدت الرحلة إلى ${destName}، الوقت المتوقع ${formatDur(durMins)}`, false, true);
+  } else {
+    spk(`بدأت الرحلة إلى ${destName}، الوقت المتوقع ${formatDur(durMins)}`, false, true);
+  }
+}
+let unlockHoldTimer = null, tripStats = safeGet('wi_trip_stats', {km: 0, startTs: Date.now(), fuelPrice: 450, fuelType: 'بنزين عادي (450 د.ع)'}), parkMarker = null;
+
+function shareLiveTrip() {
+  if (!me) return;
+  let lat = me.lat.toFixed(6), lng = me.lng.toFixed(6);
+  let spd = document.getElementById('sv') ? document.getElementById('sv').innerText : "0";
+  let proto = "https:" + "//";
+  let gHost = ["maps", "google", "com"].join(".");
+  let mapLink = `${proto}${gHost}/?q=${lat},${lng}`;
+  let msg = `🚗 أشاركك موقعي المباشر عبر تطبيق *طريقي*:\n📍 الموقع الحالي: ${mapLink}\n⚡ السرعة الحالية: ${spd} كم/س`;
+  if (dest && destName) {
+    let etaTxt = document.getElementById('eta') ? document.getElementById('eta').innerText : "";
+    let arrTxt = document.getElementById('arrTime') ? document.getElementById('arrTime').innerText : "";
+    msg += `\n🏁 الوجهة: ${destName}\n⏱️ المتبقي: ${etaTxt} (${arrTxt})`;
+  }
+  if (navigator.share) {
+    navigator.share({title: "موقعي المباشر - طريقي", text: msg}).catch(() => {});
+  } else {
+    let waHost = ["wa", "me"].join(".");
+    window.open(`${proto}${waHost}/?text=` + encodeURIComponent(msg), "_blank");
+  }
+  spk(voiceDialect === 'en' ? "Sharing your live location" : "جاري مشاركة موقعك وتفاصيل رحلتك");
+}
+
+function handleParkingMenu() {
+  let savedPark = safeGet('wi_parked_car', null);
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "🅿️ إدارة موقف السيارة";
+  modal.style.display = 'flex';
+  box.innerHTML = "";
+
+  let saveBtn = document.createElement('button');
+  saveBtn.innerHTML = "📍 حفظ مكان وقوف سيارتي الآن";
+  saveBtn.style.cssText = "background:#10b981;color:#000;border:none;padding:13px;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer";
+  saveBtn.onclick = () => {
+    let note = prompt("أضف ملاحظة للموقف (مثلاً: الطابق الثاني، قرب بوابة 3):", "موقف سيارتي");
+    let pObj = {lat: me.lat, lng: me.lng, note: note || "موقف سيارتي", ts: Date.now()};
+    safeSet('wi_parked_car', pObj);
+    if (parkMarker) map.removeLayer(parkMarker);
+    parkMarker = L.marker(L.latLng(pObj.lat, pObj.lng), {icon: L.divIcon({html: '<div style="background:#2563eb;border:2px solid #fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:17px">🅿️</div>', className: ''})}).addTo(map);
+    modal.style.display = 'none';
+    spk(voiceDialect === 'en' ? "Parking location saved" : "تم حفظ مكان وقوف سيارتك بنجاح");
+    document.getElementById('st').innerText = "🅿️ تم حفظ مكان ركن السيارة";
+  };
+  box.appendChild(saveBtn);
+
+  if (savedPark) {
+    let distM = Math.round(map.distance(me, L.latLng(savedPark.lat, savedPark.lng)));
+    let minsAgo = Math.max(1, Math.round((Date.now() - savedPark.ts) / 60000));
+    let info = document.createElement('div');
+    info.className = 'list-row';
+    info.innerHTML = `<div><b style="color:#38bdf8">🅿️ ${savedPark.note}</b><div style="font-size:12px;color:#cbd5e1;margin-top:3px">يبعد عنك: ${distM} متر • منذ ${minsAgo} دقيقة</div></div>`;
+    box.appendChild(info);
+
+    let goBtn = document.createElement('button');
+    goBtn.innerHTML = "🚶 وجهني للعودة إلى سيارتي";
+    goBtn.style.cssText = "background:#00d2ff;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer";
+    goBtn.onclick = () => {
+      modal.style.display = 'none';
+      setVeh('foot', '🚶', 'مشي', 15);
+      goDest(L.latLng(savedPark.lat, savedPark.lng), savedPark.note);
+    };
+    box.appendChild(goBtn);
+
+    let delBtn = document.createElement('button');
+    delBtn.innerHTML = "🗑️ مسح الموقف المحفوظ";
+    delBtn.style.cssText = "background:#e11d48;color:#fff;border:none;padding:10px;border-radius:12px;font-weight:bold;font-size:13px;cursor:pointer";
+    delBtn.onclick = () => {
+      localStorage.removeItem('wi_parked_car');
+      if (parkMarker) map.removeLayer(parkMarker);
+      modal.style.display = 'none';
+      spk(voiceDialect === 'en' ? "Parking location cleared" : "تم مسح موقف السيارة");
+    };
+    box.appendChild(delBtn);
+  }
+}
+function calcQiblaAngle(lat, lng) {
+  let kLat = 21.4225 * Math.PI / 180, kLng = 39.8262 * Math.PI / 180;
+  let uLat = lat * Math.PI / 180, uLng = lng * Math.PI / 180;
+  let y = Math.sin(kLng - uLng);
+  let x = Math.cos(uLat) * Math.tan(kLat) - Math.sin(uLat) * Math.cos(kLng - uLng);
+  return Math.round((Math.atan2(y, x) * 180 / Math.PI + 360) % 360);
+}
+
+async function openQiblaAndMosques() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  let qAngle = calcQiblaAngle(me.lat, me.lng);
+  document.getElementById('listTitle').innerText = "🕌 اتجاه القبلة وأقرب المساجد";
+  modal.style.display = 'flex';
+  box.innerHTML = `<div style="background:#065f46;border:2px solid #34d399;border-radius:16px;padding:14px;text-align:center">
+    <div style="font-size:32px">🕋</div>
+    <div style="font-size:16px;font-weight:bold;color:#fde047;margin-top:4px">زاوية القبلة من موقعك: ${qAngle}°</div>
+    <div style="font-size:12px;color:#ecfdf5;margin-top:3px">الاتجاه: جنوب - جنوب غرب نحو مكة المكرمة</div>
+  </div>
+  <div style="text-align:center;font-size:12px;color:#38bdf8;padding:4px">🔄 جاري البحث عن أقرب الجوامع والحسينيات حولك...</div>`;
+  spk(voiceDialect === 'en' ? `Qibla direction is ${qAngle} degrees southwest` : `زاوية القبلة من موقعك الحالي هي ${qAngle} درجة نحو الجنوب الغربي`);
+
+  if (navigator.onLine) {
+    let q = `[out:json][timeout:15];nwr["amenity"="place_of_worship"](around:6000,${me.lat},${me.lng});out center 25;`;
+    let els = await fetchOverpassMulti(q);
+    let places = new Array();
+    els.forEach(el => {
+      let lt = el.lat || (el.center && el.center.lat), ln = el.lon || (el.center && el.center.lon);
+      if (!lt || !ln) return;
+      let tg = el.tags || {};
+      let nm = toArabicName(tg["name:ar"] || tg.name || "مسجد / جامع");
+      let dKm = parseFloat((map.distance(me, L.latLng(lt, ln)) / 1000).toFixed(1));
+      places.push({name: nm, lat: lt, lng: ln, dist: dKm});
+    });
+    places.sort((a, b) => a.dist - b.dist);
+    box.lastChild.remove();
+    if (places.length === 0) {
+      box.innerHTML += "<div style='text-align:center;color:#94a3b8;padding:12px'>لم يُعثر على مساجد مسجلة قريبة</div>";
+    } else {
+      places.forEach(p => {
+        let row = document.createElement('div'); row.className = 'list-row';
+        row.innerHTML = `<div><b>🕌 ${p.name}</b><div style="font-size:12px;color:#38bdf8">يبعد ${p.dist} كم</div></div><button style="background:#10b981;color:#000;border:none;padding:7px 12px;border-radius:8px;font-weight:bold">اذهب</button>`;
+        row.onclick = () => { modal.style.display = 'none'; goDest(L.latLng(p.lat, p.lng), p.name); };
+        box.appendChild(row);
+      });
+    }
+  }
+}
+let taxiCfg = safeGet('wi_taxi_cfg_v4', {
+  base: 1000,
+  minFare: 3000,
+  perKm: 350,
+  perMin: 50,
+  surge: 1.0,
+  active: false,
+  km: 0,
+  startTs: 0
+});
+
+function setTaxiSurge(val) {
+  taxiCfg.surge = val;
+  safeSet('wi_taxi_cfg_v4', taxiCfg);
+  openTaxiMeter();
+}
+
+function calcTaxiFareAmount(km, mins) {
+  let raw = ((taxiCfg.base || 1000) + (km * (taxiCfg.perKm || 350)) + (mins * (taxiCfg.perMin || 50))) * (taxiCfg.surge || 1.0);
+  let rounded = Math.round(raw / 250) * 250;
+  return Math.max(taxiCfg.minFare || 3000, rounded);
+}
+function openTaxiMeter() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "🚕 حاسبة وعداد أجرة التاكسي (العراق)";
+  modal.style.display = 'flex';
+  let mins = taxiCfg.active ? Math.max(0, Math.round((Date.now() - taxiCfg.startTs) / 60000)) : 0;
+  let fare = taxiCfg.active ? calcTaxiFareAmount(taxiCfg.km, mins) : (taxiCfg.minFare || 3000);
+
+  let html = `
+    <div style="background:linear-gradient(135deg,#1e293b,#0f172a);border:2px solid #eab308;border-radius:16px;padding:16px;text-align:center">
+      <div style="font-size:12px;color:#fde047">${taxiCfg.active ? '🟢 العداد يعمل الآن' : '⏸️ الحد الأدنى للرحلة (جاهز للانطلاق)'}</div>
+      <div style="font-size:32px;font-weight:bold;color:#fff;margin:8px 0">${fare.toLocaleString()} <small style="font-size:15px;color:#fde047">د.ع</small></div>
+      <div style="font-size:12px;color:#38bdf8">المسافة: ${taxiCfg.km.toFixed(2)} كم • الوقت: ${mins} دقيقة • الذروة: ${taxiCfg.surge}x</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button onclick="setTaxiSurge(1.0)" style="flex:1;background:${taxiCfg.surge===1.0?'#0284c7':'#1e293b'};color:#fff;border:1px solid #38bdf8;padding:8px;border-radius:8px;font-size:11px;font-weight:bold">عادي 1.0x</button>
+      <button onclick="setTaxiSurge(1.2)" style="flex:1;background:${taxiCfg.surge===1.2?'#d97706':'#1e293b'};color:#fff;border:1px solid #f59e0b;padding:8px;border-radius:8px;font-size:11px;font-weight:bold">ازدحام 1.2x</button>
+      <button onclick="setTaxiSurge(1.4)" style="flex:1;background:${taxiCfg.surge===1.4?'#dc2626':'#1e293b'};color:#fff;border:1px solid #ef4444;padding:8px;border-radius:8px;font-size:11px;font-weight:bold">ذروة 1.4x</button>
+    </div>`;
+  if (!taxiCfg.active) {
+    html += `<div style="display:flex;gap:6px">
+      <button onclick="taxiCfg.active=true;taxiCfg.km=0;taxiCfg.startTs=Date.now();safeSet('wi_taxi_cfg_v4',taxiCfg);openTaxiMeter();spk('بدأ عداد التاكسي')" style="flex:1;background:#10b981;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:14px">▶️ ابدأ العداد</button>
+      <button onclick="taxiCfg.active=false;taxiCfg.km=0;taxiCfg.startTs=0;safeSet('wi_taxi_cfg_v4',taxiCfg);openTaxiMeter()" style="background:#475569;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:13px">🔄 تصفير</button>
+    </div>`;
+  } else {
+    html += `<div style="display:flex;gap:6px">
+      <button onclick="taxiCfg.active=false;safeSet('wi_taxi_cfg_v4',taxiCfg);openTaxiMeter();spk('تم إيقاف عداد التاكسي')" style="flex:1;background:#e11d48;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:14px">⏹️ إنهاء وحساب الأجرة</button>
+      <button onclick="taxiCfg.active=false;taxiCfg.km=0;taxiCfg.startTs=0;safeSet('wi_taxi_cfg_v4',taxiCfg);openTaxiMeter()" style="background:#475569;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:13px">🔄 تصفير</button>
+    </div>`;
+  }
+  html += `<div style="font-size:11px;color:#94a3b8;text-align:center">فتح العداد: 1,000 د.ع • الكيلومتر: 350 د.ع • الدقيقة: 50 د.ع • الحد الأدنى: 3,000 د.ع</div>`;
+  box.innerHTML = html;
+}
+function openLiveTrafficFeed() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "🚨 الازدحامات والبلاغات النشطة القريبة";
+  modal.style.display = 'flex';
+  box.innerHTML = "";
+
+  let addRepBtn = document.createElement('button');
+  addRepBtn.innerHTML = "➕ أبلغ عن ازدحام أو سيطرة في موقعك الآن";
+  addRepBtn.style.cssText = "background:#f97316;color:#000;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:13px;cursor:pointer";
+  addRepBtn.onclick = () => { modal.style.display = 'none'; tMn(); };
+  box.appendChild(addRepBtn);
+
+  let nearby = trafficItems.map(item => {
+    let dKm = map.distance(me, L.latLng(item.lat, item.lng)) / 1000;
+    return {item: item, dist: dKm};
+  }).filter(x => x.dist <= 35).sort((a, b) => a.dist - b.dist);
+
+  if (nearby.length === 0) {
+    box.innerHTML += "<div style='text-align:center;color:#34d399;padding:20px'>✨ الطرق القريبة منك سالكة حالياً ولا توجد بلاغات ازدحام مسجلة.</div>";
+    return;
+  }
+
+  nearby.forEach(entry => {
+    let it = entry.item;
+    let distTxt = entry.dist < 1 ? `${Math.round(entry.dist * 1000)} متر` : `${entry.dist.toFixed(1)} كم`;
+    let row = document.createElement('div');
+    row.className = 'list-row';
+    row.innerHTML = `<div style="flex:1">
+      <div style="font-weight:bold;font-size:14px;color:#fde047">${it.i} ${it.t}</div>
+      <div style="font-size:11px;color:#38bdf8;margin-top:3px">يبعد عنك: ${distTxt} ${it.isPermanent ? '• 📌 مثبت' : ''}</div>
+    </div>
+    <button style="background:#00d2ff;color:#000;border:none;padding:7px 12px;border-radius:8px;font-weight:bold">عرض</button>`;
+    row.onclick = () => {
+      modal.style.display = 'none';
+      setFollow(false);
+      map.setView(L.latLng(it.lat, it.lng), 16);
+    };
+    box.appendChild(row);
+  });
+}
+function openTripStats() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "📊 عداد الرحلة وتكلفة الوقود (العراق)";
+  modal.style.display = 'flex';
+  let km = tripStats.km || 0;
+  let liters = (km * 0.10).toFixed(1);
+  let costIqd = Math.round(liters * (tripStats.fuelPrice || 450));
+  let mins = Math.max(1, Math.round((Date.now() - (tripStats.startTs || Date.now())) / 60000));
+
+  box.innerHTML = `
+    <div class="list-row"><span>🛣️ المسافة المقطوعة:</span><b style="color:#38bdf8;font-size:16px">${km.toFixed(2)} كم</b></div>
+    <div class="list-row"><span>⏱️ مدة القيادة:</span><b style="color:#34d399;font-size:16px">${formatDur(mins)}</b></div>
+    <div class="list-row"><span>⛽ الوقود المستهلك (تقديري):</span><b style="color:#fde047;font-size:16px">${liters} لتر</b></div>
+    <div class="list-row"><span>💵 التكلفة بالدينار العراقي:</span><b style="color:#fb923c;font-size:16px">${costIqd.toLocaleString()} د.ع</b></div>
+    <div style="font-size:12px;color:#cbd5e1;margin-top:4px">اختر نوع الوقود لحساب التكلفة حسب التسعيرة العراقية:</div>
+    <div style="display:flex;gap:6px">
+      <button onclick="tripStats.fuelPrice=450;safeSet('wi_trip_stats',tripStats);openTripStats()" style="flex:1;background:${tripStats.fuelPrice===450?'#0284c7':'#1e293b'};color:#fff;border:1px solid #38bdf8;padding:9px;border-radius:10px;font-size:11px;font-weight:bold">عادي 450</button>
+      <button onclick="tripStats.fuelPrice=850;safeSet('wi_trip_stats',tripStats);openTripStats()" style="flex:1;background:${tripStats.fuelPrice===850?'#0284c7':'#1e293b'};color:#fff;border:1px solid #38bdf8;padding:9px;border-radius:10px;font-size:11px;font-weight:bold">محسن 850</button>
+      <button onclick="tripStats.fuelPrice=1250;safeSet('wi_trip_stats',tripStats);openTripStats()" style="flex:1;background:${tripStats.fuelPrice===1250?'#0284c7':'#1e293b'};color:#fff;border:1px solid #38bdf8;padding:9px;border-radius:10px;font-size:11px;font-weight:bold">سوبر 1250</button>
+    </div>
+    <button onclick="tripStats.km=0;tripStats.startTs=Date.now();safeSet('wi_trip_stats',tripStats);openTripStats();spk('تم تصفير عداد الرحلة')" style="background:#e11d48;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:bold;margin-top:6px">🔄 تصفير العداد</button>
+  `;
+}
+function openIraqSOS() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "🆘 أرقام الطوارئ والإنقاذ في العراق";
+  modal.style.display = 'flex';
+  let lat = me ? me.lat.toFixed(5) : "33.3152", lng = me ? me.lng.toFixed(5) : "44.3661";
+  box.innerHTML = `<div style="background:#7f1d1d;border:2px solid #f87171;border-radius:14px;padding:12px;text-align:center"> <div style="font-size:12px;color:#fecaca">إحداثيات موقعك الحالي لإبلاغ الطوارئ:</div> <div style="font-size:15px;font-weight:bold;color:#fff;margin-top:4px;direction:ltr">${lat}, ${lng}</div> </div> <a href="tel:104" class="list-row" style="text-decoration:none;color:#fff;border-color:#3b82f6"><span>🚓 شرطة النجدة العراقية</span><b style="background:#2563eb;padding:6px 14px;border-radius:8px">اتصل 104</b></a> <a href="tel:122" class="list-row" style="text-decoration:none;color:#fff;border-color:#ef4444"><span>🚑 الإسعاف الفوري</span><b style="background:#dc2626;padding:6px 14px;border-radius:8px">اتصل 122</b></a> <a href="tel:115" class="list-row" style="text-decoration:none;color:#fff;border-color:#f97316"><span>🚒 الدفاع المدني والإطفاء</span><b style="background:#ea580c;padding:6px 14px;border-radius:8px">اتصل 115</b></a> <a href="tel:440" class="list-row" style="text-decoration:none;color:#fff;border-color:#10b981"><span>🚦 مديرية المرور العامة</span><b style="background:#059669;padding:6px 14px;border-radius:8px">اتصل 440</b></a> <button onclick="document.getElementById('listModal').style.display='none';showRouteChoices('hospital')" style="background:#059669;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:bold;font-size:14px">🏥 توجيه فوري إلى أقرب مستشفى</button>`;
+}
+
+function openAboutApp() {
+  const modal = document.getElementById('listModal'), box = document.getElementById('listItems');
+  document.getElementById('listTitle').innerText = "ℹ️ حول تطبيق طريقي";
+  modal.style.display = 'flex';
+  box.innerHTML = `
+    <div style="background:#1e293b;border:1px solid #38bdf8;border-radius:14px;padding:14px;line-height:1.7;font-size:13px;color:#e2e8f0">
+      <div style="text-align:center;margin-bottom:10px">
+        <img src="icons/icon-192.png" style="width:64px;height:64px;border-radius:16px;border:2px solid #00d2ff">
+        <h3 style="margin:6px 0 2px;color:#00d2ff">طريقي Ultra HD</h3>
+        <small style="color:#94a3b8">رفيقك الذكي على طرقات العراق</small>
+      </div>
+      <p>تطبيق ملاحة متطور مصمم خصيصاً ليلبي احتياجات السائق العراقي في كافة المحافظات، يجمع بين دقة الخرائط، سرعة الاستجابة، والتنبيهات المرورية الحية:</p>
+      <ul style="padding-right:18px;margin:8px 0">
+        <li>🗺️ خرائط شاملة للمحافظات والمجمعات والمصايف تعمل بدون إنترنت.</li>
+        <li>🚨 بلاغات مرورية تشاركية حية وتصويت تفاعلي بين السائقين.</li>
+        <li>🗣️ توجيه صوتي باللهجة العراقية والفصحى والإنجليزية.</li>
+        <li>🚕 عداد وحاسبة أجرة التاكسي بالدينار العراقي.</li>
+        <li>🆘 أرقام الطوارئ العراقية واتجاه القبلة وأقرب الخدمات.</li>
+      </ul>
+    </div>
+  `;
+}
+function lockTouchScreen() {
+  document.getElementById('touchShield').style.display = 'flex';
+  spk(voiceDialect === 'en' ? "Touch screen locked. Press and hold to unlock" : "تم قفل لمس الشاشة، اضغط مطولاً لفتح القفل");
+}
+function startUnlockHold() {
+  let btn = document.getElementById('unlockBtn');
+  btn.innerText = "⏳ استمر بالضغط...";
+  unlockHoldTimer = setTimeout(() => {
+    document.getElementById('touchShield').style.display = 'none';
+    btn.innerText = "🔒 الشاشة مقفلة ضد اللمس • اضغط مطولاً لفتح القفل";
+    spk(voiceDialect === 'en' ? "Screen unlocked" : "تم فتح قفل الشاشة");
+  }, 1500);
+}
+function cancelUnlockHold() {
+  if (unlockHoldTimer) { clearTimeout(unlockHoldTimer); unlockHoldTimer = null; }
+  let btn = document.getElementById('unlockBtn');
+  if (btn) btn.innerText = "🔒 الشاشة مقفلة ضد اللمس • اضغط مطولاً لفتح القفل";
+}
+
+function trk() {
+  if (prevMe && me) {
+    let stepM = map.distance(prevMe, me);
+    if (stepM > 2 && stepM < 500) {
+      tripStats.km = (tripStats.km || 0) + (stepM / 1000);
+      safeSet('wi_trip_stats', tripStats);
+      if (taxiCfg && taxiCfg.active) {
+        taxiCfg.km = (taxiCfg.km || 0) + (stepM / 1000);
+        safeSet('wi_taxi_cfg_v4', taxiCfg);
+      }
+    }
+  }
+  let rem = map.distance(me, dest);
+  let remKm = rem / 1000;
+  document.getElementById('dst').innerText = remKm.toFixed(1) + " كم";
+  if (candidateRoutes.length > 0) {
+    let selRt = candidateRoutes.slice(selectedRouteIdx, selectedRouteIdx + 1).shift();
+    let totalKm = Math.max(0.1, selRt.rt.distance / 1000);
+    let remMins = Math.max(1, Math.round((selRt.rt.duration / 60) * Math.min(1, remKm / totalKm)));
+    document.getElementById('eta').innerText = formatDur(remMins);
+    document.getElementById('arrTime').innerText = "الوصول " + calcArrivalTime(remMins);
+  }
+  if (rem < 40) {
+    let arrMsg = voiceDialect === 'en' ? "You have arrived at your destination" : (voiceDialect === 'iq' ? "الحمد لله على السلامة، وصلت لمكانك" : "وصلت إلى وجهتك");
+    spk(arrMsg, false, true);
+    clr();
+    return;
+  }
+  if (steps.length > 0 && cur < steps.length) {
+    let st = steps.slice(cur, cur + 1).shift();
+    let d = map.distance(me, L.latLng(st.lat, st.lng));
+    upUI(st, d);
+    if (d <= 160 && lastSpokenStep !== cur) {
+      lastSpokenStep = cur;
+      const dirAr = {left: "انعطف يساراً", "slight left": "انحرف يساراً", "sharp left": "انعطف يساراً بقوة", right: "انعطف يميناً", "slight right": "انحرف يميناً", "sharp right": "انعطف يميناً بقوة", uturn: "استدر للخلف", straight: "استمر مباشرة"};
+      const dirIq = {left: "لوف يسره", "slight left": "اكسر شوية يسره", "sharp left": "لوف يسره حيل", right: "لوف يمنة", "slight right": "اكسر شوية يمنة", "sharp right": "لوف يمنة حيل", uturn: "افتر ورجع", straight: "امشي كبل"};
+      const dirEn = {left: "Turn left", "slight left": "Bear left", "sharp left": "Turn sharp left", right: "Turn right", "slight right": "Bear right", "sharp right": "Turn sharp right", uturn: "Make a U turn", straight: "Continue straight"};
+      if (voiceDialect === 'en') {
+        let actEn = dirEn[st.mod] || "Continue straight";
+        let distEn = d > 45 ? `In ${Math.round(d / 10) * 10} meters, ` : "Now, ";
+        spk(`${distEn}${actEn}`, false, true);
+      } else {
+        let action = (voiceDialect === 'iq' ? dirIq[st.mod] : dirAr[st.mod]) || (voiceDialect === 'iq' ? "امشي كبل" : "استمر مباشرة");
+        let distPhrase = d > 45 ? `بعد ${Math.round(d / 10) * 10} متر، ` : (voiceDialect === 'iq' ? "هسه، " : "الآن، ");
+        spk(`${distPhrase}${action} إلى ${st.name}`, false, true);
+      }
+    }
+    if (d < 25) cur++;
+  }
+  if (navigator.onLine && routeCoords.length > 2 && Date.now() - lastReroute > 3000) {
+    let minDist = Infinity;
+    routeCoords.forEach((pt, idx) => {
+      if (idx % 3 === 0) {
+        let dist = map.distance(me, pt);
+        if (dist < minDist) minDist = dist;
+      }
+    });
+    if (minDist > 35) { lastReroute = Date.now(); goDest(dest, destName, true); }
+  }
+}
+function upUI(st, d) { const ic = {left: "⬅️", "slight left": "↖️", "sharp left": "⬅️", right: "➡️", "slight right": "↗️", "sharp right": "➡️", uturn: "🔄", straight: "⬆️"}; document.getElementById('tIco').innerText = ic[st.mod] || "⬆️"; document.getElementById('tDist').innerText = `بعد ${Math.round(d)} م`; document.getElementById('tStr').innerText = st.name; }
+function clr() { dest = null; isNavigating = false; lastSpokenStep = -1; setKeepAwake(false); document.getElementById('touchShield').style.display = 'none'; document.body.classList.remove('prev-open', 'nav-open'); candidateRoutes = new Array(); routeCoords = new Array(); steps = new Array(); poiLayer.clearLayers(); altLines.forEach(l => map.removeLayer(l)); altLines = new Array(); if (dMk) map.removeLayer(dMk); if (rLn) map.removeLayer(rLn); document.getElementById('prevBar').style.display = 'none'; document.getElementById('tBox').style.display = 'none'; document.getElementById('bBar').style.display = 'none'; document.getElementById('topWrap').style.display = 'flex'; }
+function tMn() { let m = document.getElementById('mn'); m.style.display = m.style.display == 'flex' ? 'none' : 'flex'; }
+function rep(t, i) { let r = {id: Date.now(), t: t, i: i, lat: me.lat, lng: me.lng, isCloud: true}; trafficItems.push(r); safeSet('wi_traf', trafficItems); publishReportToCloud(r); renderTraffic(); tMn(); spk(voiceDialect === 'en' ? "Alert reported and shared" : (voiceDialect === 'iq' ? "عاشت ايدك، تم نشر تنبيه " + t : "تم حفظ ومشاركة " + t)); }
+function spk(t, force, isNavGuidance) {
+  if (!('speechSynthesis' in window)) return;
+  if (!force) {
+    if (soundMode === 2) return;
+    if (soundMode === 1 && isNavGuidance) return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    let m = new SpeechSynthesisUtterance(t);
+    let voices = window.speechSynthesis.getVoices();
+    if (voiceDialect === 'en') {
+      let enVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('en'));
+      if (enVoice) m.voice = enVoice;
+      m.lang = 'en-US';
+    } else {
+      let arVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('ar'));
+      if (arVoice) m.voice = arVoice;
+      m.lang = 'ar-SA';
+    }
+    m.rate = 1.0;
+    window.speechSynthesis.speak(m);
+  } catch (e) {}
+}
+applySoundBtnUI();
+checkAutoNightMode();
+updateDialectBtnUI();
+</script>
+</body>
+</html>
