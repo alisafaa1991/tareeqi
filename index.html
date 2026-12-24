@@ -1795,6 +1795,84 @@ function spk(t, force, isNavGuidance) {
 applySoundBtnUI();
 checkAutoNightMode();
 updateDialectBtnUI();
+  // 1. نظام الإشعارات الذكية في الأسفل (تختفي تلقائياً ولا تعيق الخريطة)
+let toastTimer = null;
+function showSmartToast(msg, duration = 3500) {
+  const pill = document.getElementById('st');
+  if (!pill) return;
+  pill.innerText = msg;
+  pill.style.opacity = '1';
+  pill.style.transition = 'opacity 0.4s ease';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    pill.style.opacity = '0.65';
+  }, duration);
+}
+
+// مراقبة تغير نص الإشعار السفلي وتنشيطه تلقائياً
+const stNode = document.getElementById('st');
+if (stNode) {
+  new MutationObserver(() => {
+    stNode.style.opacity = '1';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { stNode.style.opacity = '0.65'; }, 4000);
+  }).observe(stNode, { childList: true, characterData: true, subtree: true });
+}
+
+// 2. منع الخروج المفاجئ عند الضغط على زر الرجوع (Back) في الهاتف
+let lastBackPress = 0;
+function initBackButtonGuard() {
+  window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+  window.addEventListener('popstate', function () {
+    const listModal = document.getElementById('listModal');
+    const vehModal = document.getElementById('vehModal');
+    const sideMenu = document.getElementById('sideMenu');
+    const wazePanel = document.getElementById('mn');
+
+    // إذا كانت هناك نافذة أو قائمة مفتوحة، أغلقها أولاً ولا تخرج
+    if (listModal && listModal.style.display === 'flex') {
+      activeSearchId++;
+      listModal.style.display = 'none';
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+      return;
+    }
+    if (vehModal && vehModal.style.display === 'flex') {
+      vehModal.style.display = 'none';
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+      return;
+    }
+    if (sideMenu && sideMenu.style.display === 'flex') {
+      sideMenu.style.display = 'none';
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+      return;
+    }
+    if (wazePanel && wazePanel.style.display === 'flex') {
+      wazePanel.style.display = 'none';
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+      return;
+    }
+
+    // إذا كان هناك مسار مرسوم أو ملاحة نشطة، ألغِ المسار أولاً
+    if (dest || isNavigating) {
+      clr();
+      showSmartToast("🔙 تم إلغاء المسار • اضغط رجوع مجدداً للخروج");
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+      return;
+    }
+
+    // التأكيد بالضغط مرتين للخروج النهائي من التطبيق
+    const now = Date.now();
+    if (now - lastBackPress < 2200) {
+      window.history.back();
+    } else {
+      lastBackPress = now;
+      showSmartToast("⚠️ اضغط رجوع مرة أخرى للخروج من تطبيق طريقي", 2200);
+      spk(voiceDialect === 'en' ? "Press back again to exit" : "اضغط رجوع مرة ثانية للخروج");
+      window.history.pushState({ page: 'tareeqi_main' }, '', window.location.href);
+    }
+  });
+}
+initBackButtonGuard();
 </script>
 </body>
 </html>
